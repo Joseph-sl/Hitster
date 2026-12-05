@@ -51,6 +51,13 @@
               <option value="10" selected>10 cartas (Oficial)</option>
             </select>
           </label>
+          <label class="field field-wide">
+            <span>Mazo de canciones</span>
+            <select id="deck-select">
+              <option value="chile">Chile 🇨🇱</option>
+              <option value="intl">Original (internacional) 🌎</option>
+            </select>
+          </label>
         </div>
       </div>
 
@@ -99,9 +106,14 @@
           <button id="btn-swap-song" class="btn btn-ghost btn-sm">Cambiar canción (-1 🪙)</button>
           <button id="btn-buy-card" class="btn btn-ghost btn-sm">Canjear carta (-3 🪙)</button>
         </div>
-        <button id="btn-error-skip" class="btn btn-warning btn-sm hidden">
-          Video restringido en YouTube · Pasar gratis a otra canción
-        </button>
+        <div id="error-actions" class="error-actions hidden">
+          <a id="btn-error-open" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener noreferrer">
+            Abrir en YouTube ↗ <small>(muestra el título: que no mire quien adivina)</small>
+          </a>
+          <button id="btn-error-skip" class="btn btn-warning btn-sm">
+            Pasar gratis a otra canción
+          </button>
+        </div>
       </section>
 
       <!-- LÍNEA DE TIEMPO -->
@@ -117,16 +129,7 @@
       <section id="action-panel" class="card hidden">
         <div id="selected-slot-label" class="selected-banner"></div>
 
-        <div class="checks">
-          <label id="bonus-title-row" class="toggle-row">
-            <input type="checkbox" id="check-bonus-title" />
-            <span id="bonus-title-label">Acertó título y artista (+1 🪙)</span>
-          </label>
-          <label id="exact-year-row" class="toggle-row hidden">
-            <input type="checkbox" id="check-exact-year" />
-            <span>Acertó el año exacto</span>
-          </label>
-        </div>
+        <p id="say-it-hint" class="hint say-hint">🗣️ Antes de revelar, digan en voz alta el título y el artista.</p>
 
         <div id="steals-section" class="steals-box">
           <div class="section-head">
@@ -148,8 +151,25 @@
         <a id="reveal-yt-link" class="yt-link" href="#" target="_blank" rel="noopener noreferrer">
           Abrir canción en YouTube ↗
         </a>
+        <div id="reveal-checks" class="checks">
+          <p class="hint checks-title">📅 La posición en la línea de tiempo se revisa sola con el año.</p>
+          <div id="bonus-title-row" class="choice-row">
+            <span id="bonus-title-label">¿Dijeron bien el título y el artista?</span>
+            <div class="choice-btns">
+              <button type="button" class="choice-btn" data-choice="bonusTitle" data-val="1">✅ Acertaron</button>
+              <button type="button" class="choice-btn" data-choice="bonusTitle" data-val="0">❌ Se equivocaron</button>
+            </div>
+          </div>
+          <div id="exact-year-row" class="choice-row hidden">
+            <span>¿Dijeron el año exacto?</span>
+            <div class="choice-btns">
+              <button type="button" class="choice-btn" data-choice="exactYear" data-val="1">✅ Acertaron</button>
+              <button type="button" class="choice-btn" data-choice="exactYear" data-val="0">❌ Se equivocaron</button>
+            </div>
+          </div>
+        </div>
         <div id="reveal-summary" class="reveal-summary"></div>
-        <button id="btn-next-turn" class="btn btn-primary btn-lg">Siguiente turno</button>
+        <button id="btn-next-turn" class="btn btn-primary btn-lg">Confirmar y siguiente turno</button>
       </section>
     </section>
 
@@ -200,6 +220,7 @@
 
   <!-- app.js se carga ANTES que la API para que onYouTubeIframeAPIReady ya exista -->
   <script src="songs.js"></script>
+  <script src="songs-chile.js"></script>
   <script src="app.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
 </body>

@@ -9,7 +9,7 @@ window.SONGS = [
   { title: "Bohemian Rhapsody", artist: "Queen", year: 1975, youtubeId: "fJ9rUzIMcZQ" },
   { title: "Dancing Queen", artist: "ABBA", year: 1976, youtubeId: "xFrGuyw1V8s" },
   { title: "Stayin' Alive", artist: "Bee Gees", year: 1977, youtubeId: "I_izvAbhExY" },
-  { title: "I Will Survive", artist: "Gloria Gaynor", year: 1978, youtubeId: "ARt9HV9T0w8" },
+  { title: "I Will Survive", artist: "Gloria Gaynor", year: 1978, youtubeId: "6dYWe1c3OyU" },
   { title: "September", artist: "Earth, Wind & Fire", year: 1978, youtubeId: "Gs069dndIYk" },
   { title: "Y.M.C.A.", artist: "Village People", year: 1978, youtubeId: "CS9OO0S5w2k" },
   { title: "Don't Stop Me Now", artist: "Queen", year: 1979, youtubeId: "HgzGwKwLmgM" },

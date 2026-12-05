@@ -34,13 +34,15 @@ gratis a otra canción.
 Fichas: cambiar canción (-1), canjear carta automática (-3), robar (-1).
 La partida se guarda sola en el navegador y se puede continuar.
 
-## Mazos
-En la configuración puedes elegir el mazo:
-- **Chile 🇨🇱**: 49 temas chilenos, de Cecilia (1964) a Kidd Voodoo (2026)
-- **Original 🌎**: 79 éxitos internacionales de 1975 a 2023
+## Categorías
+En la configuración marcas una o varias categorías y se mezclan en un solo mazo
+(las canciones repetidas se quitan solas):
+- **🇨🇱 Chile**: 49 temas chilenos, de Cecilia (1964) a Kidd Voodoo (2026)
+- **🌎 Original**: 79 éxitos internacionales de 1975 a 2023
+- **💃 Latino**: 55 temas latinos, de Ritchie Valens (1958) a Peso Pluma (2023)
 
 ## Canciones
-Edita `songs.js` (internacional) o `songs-chile.js` (chilenas) para agregar o corregir canciones (`youtubeId` es el código del enlace
+Edita `songs.js` (Original), `songs-chile.js` (Chile) o `songs-latino.js` (Latino) para agregar o corregir canciones (`youtubeId` es el código del enlace
 `youtube.com/watch?v=CODIGO`). Si un video no se puede incrustar, el juego muestra un botón
 para pasar gratis a otra canción.
 

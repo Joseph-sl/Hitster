@@ -760,3 +760,42 @@ input[type="text"], select {
 .pass-icon {
   font-size: 3rem;
 }
+
+.deck-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.deck-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.deck-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.deck-chip:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(255, 46, 122, 0.16);
+  color: #fff;
+}
+
+.deck-chip.checked {
+  border-color: var(--accent);
+  background: rgba(255, 46, 122, 0.16);
+  color: #fff;
+}

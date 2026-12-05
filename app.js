@@ -24,6 +24,7 @@
     resumeBanner: $("resume-banner"),
     mode: $("mode-select"),
     deck: $("deck-select"),
+    deckCount: $("deck-count"),
     target: $("target-select"),
     playersList: $("players-list"),
     playersCardTitle: document.querySelector("#players-setup-card h2"),
@@ -76,13 +77,41 @@
     toast: $("toast"),
   };
 
-  const DECK_NAMES = { chile: "Chile", intl: "Original" };
+  const DECKS = {
+    chile: { name: "Chile", icon: "🇨🇱", songs: () => window.SONGS_CHILE },
+    intl: { name: "Original", icon: "🌎", songs: () => window.SONGS },
+    latino: { name: "Latino", icon: "💃", songs: () => window.SONGS_LATINO },
+  };
 
-  function deckSongs(deck) {
-    const intl = window.SONGS || [];
-    const chile = window.SONGS_CHILE || [];
-    const list = deck === "intl" ? intl : chile;
-    return list.filter((s) => s && s.youtubeId && s.year);
+  // Junta las categorías elegidas y quita repetidas (mismo video).
+  function deckSongs(keys) {
+    const seen = new Set();
+    const out = [];
+    keys.forEach((k) => {
+      (DECKS[k] && DECKS[k].songs() || []).forEach((s) => {
+        if (s && s.youtubeId && s.year && !seen.has(s.youtubeId)) {
+          seen.add(s.youtubeId);
+          out.push(s);
+        }
+      });
+    });
+    return out;
+  }
+
+  function selectedDecks() {
+    return Array.from(el.deck.querySelectorAll("input:checked")).map((i) => i.value);
+  }
+
+  function renderDeckChips() {
+    el.deck.querySelectorAll("label").forEach((l) => l.classList.toggle("checked", l.querySelector("input").checked));
+    const keys = selectedDecks();
+    el.deckCount.textContent = keys.length
+      ? `${deckSongs(keys).length} canciones en el mazo`
+      : "Elige al menos una categoría";
+  }
+
+  function decksLabel(keys) {
+    return (keys || []).map((k) => DECKS[k] ? DECKS[k].icon : "").join("");
   }
 
   let setupPlayers = loadJSON(PLAYERS_KEY) || [];
@@ -182,8 +211,16 @@
 
   /* ---------------- Configuración ---------------- */
 
+  const MODE_HELP = {
+    original: "Basta con ubicar bien la canción. Decir título y artista da +1 🪙. Empiezan con 2 🪙.",
+    pro: "Para quedarse la carta hay que ubicarla bien y decir título y artista.",
+    expert: "Como Pro, y además hay que decir el año exacto.",
+    coop: "Todos juntos con una sola línea de tiempo y 5 🪙. Cada fallo cuesta 1 🪙.",
+  };
+
   function renderSetup() {
     const coop = el.mode.value === "coop";
+    $("mode-help").textContent = MODE_HELP[el.mode.value] || "";
     el.playersCardTitle.textContent = coop ? "Integrantes del equipo" : "Jugadores o equipos";
     el.playersList.innerHTML = setupPlayers.length
       ? setupPlayers.map((name, i) => `
@@ -227,8 +264,12 @@
       toast("Agrega al menos 1 integrante");
       return;
     }
-    const deckName = el.deck.value;
-    const songs = deckSongs(deckName);
+    const decks = selectedDecks();
+    if (!decks.length) {
+      toast("Elige al menos una categoría de canciones");
+      return;
+    }
+    const songs = deckSongs(decks);
     const entities = coop ? 1 : setupPlayers.length;
     if (songs.length < entities + 5) {
       toast("No hay suficientes canciones en este mazo");
@@ -245,7 +286,7 @@
     state = {
       mode,
       target,
-      deckName,
+      decks,
       players,
       members: coop ? setupPlayers.slice() : [],
       memberTurn: 0,
@@ -695,7 +736,7 @@
     el.turnName.textContent = isCoop() ? `${activeName()} (Equipo)` : p.name;
     el.turnCards.textContent = `${p.timeline.length}/${state.target}`;
     el.turnTokens.textContent = `🪙 ${p.tokens}`;
-    const deckLabel = state.deckName === "intl" ? "🌎" : "🇨🇱";
+    const deckLabel = decksLabel(state.decks);
     el.deckRemaining.textContent = `${deckLabel} Quedan ${state.deck.length} · Modo ${MODE_NAMES[state.mode]}`;
     el.swap.disabled = !guessing || p.tokens < SWAP_COST || !state.deck.length;
     el.buy.disabled = !guessing || p.tokens < BUY_COST;
@@ -853,9 +894,16 @@
   /* ---------------- Eventos ---------------- */
 
   el.mode.addEventListener("change", renderSetup);
-  try { const d = localStorage.getItem("hitster-web-deck"); if (d && DECK_NAMES[d]) el.deck.value = d; } catch (e) { /* nada */ }
+  try {
+    const saved = JSON.parse(localStorage.getItem("hitster-web-decks") || "null");
+    if (Array.isArray(saved) && saved.length) {
+      el.deck.querySelectorAll("input").forEach((i) => { i.checked = saved.includes(i.value); });
+    }
+  } catch (e) { /* nada */ }
+  renderDeckChips();
   el.deck.addEventListener("change", () => {
-    try { localStorage.setItem("hitster-web-deck", el.deck.value); } catch (e) { /* nada */ }
+    renderDeckChips();
+    try { localStorage.setItem("hitster-web-decks", JSON.stringify(selectedDecks())); } catch (e) { /* nada */ }
   });
   $("btn-add-player").addEventListener("click", addPlayer);
   el.newPlayer.addEventListener("keydown", (e) => {
@@ -886,7 +934,7 @@
       state.titleBy = state.bonusTitle === true ? "active" : state.bonusTitle === false ? "none" : null;
     }
     delete state.bonusTitle;
-    if (!state.deckName) state.deckName = "intl";
+    if (!Array.isArray(state.decks)) state.decks = [state.deckName === "chile" ? "chile" : "intl"];
     state.awaitingPass = state.phase === "guess";
     show(el.game);
     renderGame();

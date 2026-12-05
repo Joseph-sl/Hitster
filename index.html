@@ -37,27 +37,30 @@
           <label class="field">
             <span>Modo</span>
             <select id="mode-select">
-              <option value="original">Original (2 fichas)</option>
-              <option value="pro">Pro (Año + Artista/Título)</option>
-              <option value="expert">Experto (+ Año exacto)</option>
-              <option value="coop">Cooperativo (5 fichas)</option>
+              <option value="original">Original</option>
+              <option value="pro">Pro</option>
+              <option value="expert">Experto</option>
+              <option value="coop">Cooperativo</option>
             </select>
           </label>
           <label class="field">
             <span>Meta de cartas</span>
             <select id="target-select">
-              <option value="6">6 cartas (Rápida)</option>
-              <option value="8">8 cartas (Media)</option>
-              <option value="10" selected>10 cartas (Oficial)</option>
+              <option value="6">6 (rápida)</option>
+              <option value="8">8 (media)</option>
+              <option value="10" selected>10 (oficial)</option>
             </select>
           </label>
-          <label class="field field-wide">
-            <span>Mazo de canciones</span>
-            <select id="deck-select">
-              <option value="chile">Chile 🇨🇱</option>
-              <option value="intl">Original (internacional) 🌎</option>
-            </select>
-          </label>
+          <div class="field field-wide">
+            <span>Categorías (elige una o mezcla varias)</span>
+            <div id="deck-select" class="deck-chips">
+              <label class="deck-chip"><input type="checkbox" value="chile" checked /> <span>🇨🇱 Chile</span></label>
+              <label class="deck-chip"><input type="checkbox" value="intl" /> <span>🌎 Original</span></label>
+              <label class="deck-chip"><input type="checkbox" value="latino" /> <span>💃 Latino</span></label>
+            </div>
+            <span id="deck-count" class="hint"></span>
+          </div>
+          <p id="mode-help" class="hint field-wide"></p>
         </div>
       </div>
 
@@ -230,6 +233,7 @@
   <!-- app.js se carga ANTES que la API para que onYouTubeIframeAPIReady ya exista -->
   <script src="songs.js"></script>
   <script src="songs-chile.js"></script>
+  <script src="songs-latino.js"></script>
   <script src="app.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
 </body>

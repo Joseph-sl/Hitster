@@ -24,18 +24,45 @@
       </header>
 
       <div id="resume-banner" class="card banner hidden">
-        <p>Tienes una partida en curso guardada.</p>
-        <div class="row-gap">
-          <button id="btn-resume" class="btn btn-primary">Continuar</button>
-          <button id="btn-discard-save" class="btn btn-ghost">Descartar</button>
+        <p>Partidas en pausa</p>
+        <div id="resume-list" class="resume-list"></div>
+      </div>
+
+      <div id="players-setup-card" class="card">
+        <div class="section-head">
+          <h2>Grupo de jugadores</h2>
+          <button id="btn-import-group" class="btn-link" type="button">Importar</button>
         </div>
+        <label class="field">
+          <span>Grupo guardado</span>
+          <select id="group-select"></select>
+        </label>
+        <div id="group-info" class="group-info hidden">
+          <div id="group-record" class="group-record"></div>
+          <div class="group-actions">
+            <button id="btn-group-history" class="btn btn-ghost btn-sm" type="button">📜 Historial</button>
+            <button id="btn-group-rename" class="btn btn-ghost btn-sm" type="button">✏️ Renombrar</button>
+            <button id="btn-group-export" class="btn btn-ghost btn-sm" type="button">📤 Exportar</button>
+            <button id="btn-group-delete" class="btn btn-ghost btn-sm danger-text" type="button">🗑️ Eliminar</button>
+          </div>
+        </div>
+        <h3 id="players-title" class="players-title">Jugadores o equipos</h3>
+        <div id="players-list" class="players-list"></div>
+        <div class="add-player-row">
+          <input id="new-player-input" type="text" maxlength="20" placeholder="Nombre del jugador o equipo..." autocomplete="off" enterkeyhint="done" />
+          <button id="btn-add-player" class="btn btn-secondary">Agregar</button>
+        </div>
+        <p id="group-hint" class="hint group-hint"></p>
       </div>
 
       <div class="card">
-        <h2>Reglas de la partida</h2>
+        <div class="section-head">
+          <h2>Reglas de la partida</h2>
+          <button id="btn-help" class="help-btn" type="button" aria-label="Ayuda: cómo se juega y dificultades">?</button>
+        </div>
         <div class="grid-2">
           <label class="field">
-            <span>Modo</span>
+            <span class="label-with-help">Modo (dificultad) <button type="button" class="help-btn help-btn-sm" data-help="modes" aria-label="¿Qué significa cada modo?">?</button></span>
             <select id="mode-select">
               <option value="original">Original</option>
               <option value="pro">Pro</option>
@@ -46,21 +73,29 @@
           <label class="field">
             <span>Meta de cartas</span>
             <select id="target-select">
+              <option value="5">5 (express)</option>
               <option value="6">6 (rápida)</option>
               <option value="8">8 (media)</option>
               <option value="10" selected>10 (oficial)</option>
+              <option value="12">12 (larga)</option>
+              <option value="15">15 (maratón)</option>
+              <option value="custom">Personalizada…</option>
             </select>
           </label>
-          <div class="field field-wide">
-            <span>Categorías (elige una o mezcla varias)</span>
-            <div id="deck-select" class="deck-chips">
-              <label class="deck-chip"><input type="checkbox" value="chile" checked /> <span>🇨🇱 Chile</span></label>
-              <label class="deck-chip"><input type="checkbox" value="intl" /> <span>🌎 Original</span></label>
-              <label class="deck-chip"><input type="checkbox" value="latino" /> <span>💃 Latino</span></label>
-            </div>
-            <span id="deck-count" class="hint"></span>
-          </div>
+          <label id="target-custom-field" class="field field-wide hidden">
+            <span>Meta personalizada (3 a 40 cartas)</span>
+            <input id="target-custom" type="number" min="3" max="40" step="1" value="7" inputmode="numeric" />
+          </label>
           <p id="mode-help" class="hint field-wide"></p>
+          <div class="field field-wide">
+            <span>Categorías (elige una o mezcla varias; las canciones repetidas se quitan solas)</span>
+            <div id="deck-select" class="deck-chips"></div>
+          </div>
+          <div class="field field-wide">
+            <span>Épocas</span>
+            <div id="decade-select" class="deck-chips decade-chips"></div>
+          </div>
+          <span id="deck-count" class="hint field-wide"></span>
           <label id="title-rule-field" class="field field-wide">
             <span>Título y artista</span>
             <select id="title-rule-select">
@@ -68,15 +103,6 @@
               <option value="active">Solo el jugador en turno (como el original)</option>
             </select>
           </label>
-        </div>
-      </div>
-
-      <div id="players-setup-card" class="card">
-        <h2>Jugadores o equipos</h2>
-        <div id="players-list" class="players-list"></div>
-        <div class="add-player-row">
-          <input id="new-player-input" type="text" maxlength="20" placeholder="Nombre del jugador..." autocomplete="off" enterkeyhint="done" />
-          <button id="btn-add-player" class="btn btn-secondary">Agregar</button>
         </div>
       </div>
 
@@ -100,7 +126,9 @@
         <span id="deck-remaining">Mazo: 38</span>
         <div class="subbar-actions">
           <button id="btn-scoreboard" class="btn-link">Marcador</button>
-          <button id="btn-reset-game" class="btn-link danger-text">Reiniciar</button>
+          <button type="button" class="btn-link" data-help="all">Ayuda</button>
+          <button id="btn-pause-game" class="btn-link">Pausar</button>
+          <button id="btn-reset-game" class="btn-link danger-text">Descartar</button>
         </div>
       </div>
 
@@ -114,12 +142,15 @@
         </div>
         <div class="token-actions">
           <button id="btn-swap-song" class="btn btn-ghost btn-sm">Cambiar canción (-1 🪙)</button>
-          <button id="btn-buy-card" class="btn btn-ghost btn-sm">Canjear carta (-3 🪙)</button>
+          <button id="btn-buy-card" class="btn btn-ghost btn-sm">Comprar carta (-3 🪙)</button>
+          <button type="button" class="help-btn help-btn-sm" data-help="tokens" aria-label="¿Para qué sirven las fichas?">?</button>
         </div>
         <div id="error-actions" class="error-actions hidden">
-          <a id="btn-error-open" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener noreferrer">
-            Abrir en YouTube ↗ <small>(muestra el título: que no mire quien adivina)</small>
-          </a>
+          <p class="hint">Ábrela fuera del juego (muestra el título: que no mire quien adivina):</p>
+          <div class="open-links">
+            <a id="btn-error-open" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+            <a id="btn-error-spotify" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener noreferrer">Spotify ↗</a>
+          </div>
           <button id="btn-error-skip" class="btn btn-warning btn-sm">
             Pasar gratis a otra canción
           </button>
@@ -158,9 +189,11 @@
         <div id="reveal-year" class="reveal-year">—</div>
         <h3 id="reveal-title" class="reveal-title">—</h3>
         <p id="reveal-artist" class="reveal-artist">—</p>
-        <a id="reveal-yt-link" class="yt-link" href="#" target="_blank" rel="noopener noreferrer">
-          Abrir canción en YouTube ↗
-        </a>
+        <div class="open-links">
+          <a id="reveal-yt-link" class="yt-link" href="#" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+          <a id="reveal-ytm-link" class="yt-link" href="#" target="_blank" rel="noopener noreferrer">YT Music ↗</a>
+          <a id="reveal-spotify-link" class="yt-link" href="#" target="_blank" rel="noopener noreferrer">Spotify ↗</a>
+        </div>
         <div id="reveal-checks" class="checks">
           <p class="hint checks-title">📅 La posición en la línea de tiempo se revisa sola con el año.</p>
           <div id="bonus-title-row" class="choice-row">
@@ -188,6 +221,7 @@
         <h1 id="winner-title">¡Ganador!</h1>
         <p id="winner-subtitle"></p>
         <div id="final-standings" class="standings"></div>
+        <div id="final-group" class="final-group hidden"></div>
         <button id="btn-play-again" class="btn btn-primary btn-lg">Nueva partida</button>
       </div>
     </section>
@@ -235,10 +269,64 @@
     </div>
   </div>
 
+
+  <!-- MODAL AYUDA -->
+  <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card modal-tall">
+      <div class="section-head">
+        <h3 id="help-title">Cómo se juega</h3>
+        <button id="btn-close-help" class="btn btn-ghost btn-sm" type="button">Cerrar</button>
+      </div>
+      <div class="help-body" id="help-body">
+        <section id="help-basics">
+          <h4>🎯 Lo básico</h4>
+          <p>Suena una canción sin mostrar el título. El jugador en turno la ubica en su línea de tiempo según el <b>año</b> de lanzamiento: antes, después o entre las cartas que ya tiene. Si acierta, se queda la carta. Gana quien llegue primero a la <b>meta de cartas</b>.</p>
+          <p>Todos empiezan con una carta ya revelada como punto de partida.</p>
+        </section>
+        <section id="help-modes">
+          <h4>🎚️ Modos (dificultad)</h4>
+          <ul>
+            <li><b>Original</b> (fácil): basta con ubicar bien la canción. Decir título y artista es opcional y da +1 🪙.</li>
+            <li><b>Pro</b> (media): para quedarte la carta debes ubicarla bien <b>y</b> decir el título y el artista.</li>
+            <li><b>Experto</b> (difícil): como Pro, y además debes decir el <b>año exacto</b>.</li>
+            <li><b>Cooperativo</b>: todos juntos contra el juego, con una sola línea de tiempo y 5 🪙. Cada fallo cuesta 1 ficha; si se acaban, pierden.</li>
+          </ul>
+        </section>
+        <section id="help-tokens">
+          <h4>🪙 Fichas</h4>
+          <p>Se empieza con 2 (máximo 5). Se ganan diciendo primero el título y el artista.</p>
+          <ul>
+            <li><b>Cambiar canción (-1)</b>: si no tienes idea, pides otra canción.</li>
+            <li><b>Robar ("¡HITSTER!") (-1)</b>: cuando otro jugador elige un hueco, un rival que crea que está mal puede gritar "¡HITSTER!" y apostar otro hueco. Si el jugador en turno falla y el rival acierta, la carta va para el rival.</li>
+            <li><b>Comprar carta (-3)</b>: (antes "canjear") te quedas con la canción que está sonando sin adivinar; se coloca sola en el lugar correcto de tu línea de tiempo. Sirve para asegurar una carta cuando te faltan pocas para ganar.</li>
+          </ul>
+        </section>
+        <section id="help-groups">
+          <h4>👥 Grupos</h4>
+          <p>Cada grupo de jugadores queda guardado: se cuentan las partidas ganadas por cada uno y no se repiten canciones que el grupo ya escuchó (hasta que se acaben las de las categorías elegidas). Puedes pausar una partida y seguirla otro día, y exportar el grupo a un archivo para pasarlo a otro celular.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GRUPO: historial / importar / exportar -->
+  <div id="group-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="group-modal-title">
+    <div class="modal-card modal-tall">
+      <div class="section-head">
+        <h3 id="group-modal-title">Grupo</h3>
+        <button id="btn-close-group-modal" class="btn btn-ghost btn-sm" type="button">Cerrar</button>
+      </div>
+      <div id="group-modal-body" class="scoreboard-body"></div>
+    </div>
+  </div>
+  <input id="import-file" type="file" accept=".json,application/json,text/plain" class="hidden" />
+
   <div id="toast" class="toast hidden"></div>
 
   <!-- app.js se carga ANTES que la API para que onYouTubeIframeAPIReady ya exista -->
   <script src="songs.js"></script>
+  <script src="songs-oficial.js"></script>
+  <script src="songs-rock-es.js"></script>
   <script src="songs-chile.js"></script>
   <script src="songs-latino.js"></script>
   <script src="app.js"></script>

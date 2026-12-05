@@ -8,7 +8,7 @@ de la meta.
 Un solo celular que se va pasando: lo tiene el jugador (o equipo) en turno. El título y el año
 no aparecen hasta revelar, así que no hay trampa.
 
-1. Elige el mazo, el modo y la meta de cartas, y agrega a los jugadores.
+1. Elige o crea el **grupo de jugadores**, las categorías, las épocas, el modo y la meta de cartas.
 2. Aparece **"Pásale el celular a …"**: el jugador en turno toca **Estoy listo**.
 3. Toca **▶ Escuchar** y dice en voz alta el título y el artista, si se atreve.
 4. Toca el hueco de su línea de tiempo donde cree que va la canción.
@@ -24,8 +24,8 @@ no aparecen hasta revelar, así que no hay trampa.
      lo necesita para quedarse la carta y no gana ficha; un rival que lo diga sí gana +1).
 
 Si un video está bloqueado para reproducirse en la página, aparece un botón para abrirlo en
-YouTube (que lo abra alguien que no esté adivinando, porque muestra el título) o para pasar
-gratis a otra canción.
+YouTube o Spotify (que lo abra alguien que no esté adivinando, porque muestra el título) o para pasar
+gratis a otra canción. Al revelar, la canción se puede abrir en YouTube, YouTube Music o Spotify.
 
 ### Modos
 - **Original**: basta con la posición. Decir primero el título y artista da +1 ficha (máx. 5).
@@ -33,18 +33,41 @@ gratis a otra canción.
 - **Experto**: Pro + año exacto.
 - **Cooperativo**: una sola línea de tiempo para todo el equipo y 5 fichas; cada fallo cuesta 1 ficha.
 
-Fichas: cambiar canción (-1), canjear carta automática (-3), robar (-1).
-La partida se guarda sola en el navegador y se puede continuar.
+Fichas: cambiar canción (-1), robar (-1) y **comprar carta (-3)**: te quedas con la canción
+que suena sin adivinar y se coloca sola en el lugar correcto. Toca **?** en el juego para ver la ayuda.
+
+Meta de cartas: 5, 6, 8, 10 (oficial), 12, 15 o personalizada (3 a 40).
+
+## Grupos
+Cada grupo (por ejemplo "Equipo A vs Equipo B") queda guardado en el celular:
+- **Marcador**: cuántas partidas ganó cada uno (y empates / partidas cooperativas).
+- **Sin repetir canciones**: el grupo no vuelve a escuchar canciones que ya salieron en sus
+  partidas anteriores mientras queden nuevas; si se acaban, vuelven primero las más antiguas.
+  En el historial se pueden "olvidar" las canciones escuchadas.
+- **Pausar y continuar**: cada grupo puede tener una partida en pausa (Pausar / Continuar / Descartar).
+  Las descartadas no cuentan en el marcador.
+- **Exportar / Importar**: el grupo (con marcador, canciones escuchadas y partida en pausa) se
+  guarda en un archivo o texto para abrirlo en otro celular. Si ya existía, se combinan.
+
+El azar usa el generador criptográfico del navegador con Fisher–Yates. Antes, que se repitieran
+canciones entre partidas era pura estadística (mazos chicos y sin historial); ahora lo evita el grupo.
 
 ## Categorías
-En la configuración marcas una o varias categorías y se mezclan en un solo mazo
-(las canciones repetidas se quitan solas):
-- **🇨🇱 Chile**: 49 temas chilenos, de Cecilia (1964) a Kidd Voodoo (2026)
-- **🌎 Original**: 79 éxitos internacionales de 1975 a 2023
-- **💃 Latino**: 55 temas latinos, de Ritchie Valens (1958) a Peso Pluma (2023)
+Marca una o varias y se mezclan en un solo mazo. Las canciones repetidas entre categorías se
+quitan solas (se comparan título y artista normalizados, no solo el video). También puedes
+filtrar por **épocas** (≤50s … 2020s).
+
+Desde las ediciones oficiales de HITSTER (solo canciones internacionales; títulos, años y
+videos de [songseeker-hitster-playlists](https://github.com/andygruber/songseeker-hitster-playlists)):
+🌎 Original (~790), 💿 Platinum (~480), ☀️ Summer Party (~330), 🥳 Celebración (~275),
+🙈 Guilty Pleasures (~230), 🎸 Rock (~290), 🎬 Cine y TV (~130), 🎄 Navidad (~100).
+
+Propias: 💃 Latino (~120), 🤘 Rock en español (38), 🇨🇱 Chile (64).
+En total hay unas 2.180 canciones distintas.
 
 ## Canciones
-Edita `songs.js` (Original), `songs-chile.js` (Chile) o `songs-latino.js` (Latino) para agregar o corregir canciones (`youtubeId` es el código del enlace
+Edita `songs.js` (Original), `songs-chile.js`, `songs-latino.js` o `songs-rock-es.js` para agregar
+o corregir canciones. `songs-oficial.js` tiene las de las ediciones oficiales en formato compacto (`youtubeId` es el código del enlace
 `youtube.com/watch?v=CODIGO`). Si un video no se puede incrustar, el juego muestra un botón
 para pasar gratis a otra canción.
 

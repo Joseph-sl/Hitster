@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0e14" />
+  <meta name="description" content="Juego musical de líneas de tiempo para jugar en grupo con un solo celular." />
+  <title>Hitster Web — Un Solo Celular</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Reproductor de YouTube oculto (200x200 y casi transparente: con display:none los móviles no reproducen) -->
+  <div id="yt-player-wrapper" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
+
+  <main class="app">
+    <!-- PANTALLA 1: CONFIGURACIÓN -->
+    <section id="setup-screen" class="screen">
+      <header class="hero">
+        <span class="pill">Pass &amp; Play · 1 Celular</span>
+        <h1>HITSTER <span>WEB</span></h1>
+        <p>Escucha sin mirar, ubica el año y completa tu línea de tiempo.</p>
+      </header>
+
+      <div id="resume-banner" class="card banner hidden">
+        <p>Tienes una partida en curso guardada.</p>
+        <div class="row-gap">
+          <button id="btn-resume" class="btn btn-primary">Continuar</button>
+          <button id="btn-discard-save" class="btn btn-ghost">Descartar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Reglas de la partida</h2>
+        <div class="grid-2">
+          <label class="field">
+            <span>Modo</span>
+            <select id="mode-select">
+              <option value="original">Original (2 fichas)</option>
+              <option value="pro">Pro (Año + Artista/Título)</option>
+              <option value="expert">Experto (+ Año exacto)</option>
+              <option value="coop">Cooperativo (5 fichas)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Meta de cartas</span>
+            <select id="target-select">
+              <option value="6">6 cartas (Rápida)</option>
+              <option value="8">8 cartas (Media)</option>
+              <option value="10" selected>10 cartas (Oficial)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="players-setup-card" class="card">
+        <h2>Jugadores o equipos</h2>
+        <div id="players-list" class="players-list"></div>
+        <div class="add-player-row">
+          <input id="new-player-input" type="text" maxlength="20" placeholder="Nombre del jugador..." autocomplete="off" enterkeyhint="done" />
+          <button id="btn-add-player" class="btn btn-secondary">Agregar</button>
+        </div>
+      </div>
+
+      <button id="btn-start-game" class="btn btn-primary btn-lg">Comenzar partida</button>
+    </section>
+
+    <!-- PANTALLA 2: JUEGO -->
+    <section id="game-screen" class="screen hidden">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Turno de</div>
+          <h2 id="turn-player-name">—</h2>
+        </div>
+        <div class="topbar-stats">
+          <span class="stat-chip" id="turn-player-cards">1/10</span>
+          <span class="stat-chip token-chip" id="turn-player-tokens">🪙 2</span>
+        </div>
+      </header>
+
+      <div class="subbar">
+        <span id="deck-remaining">Mazo: 38</span>
+        <div class="subbar-actions">
+          <button id="btn-scoreboard" class="btn-link">Marcador</button>
+          <button id="btn-reset-game" class="btn-link danger-text">Reiniciar</button>
+        </div>
+      </div>
+
+      <!-- REPRODUCTOR CIEGO -->
+      <section class="card audio-card">
+        <div id="player-status" class="audio-status">Toca Play para escuchar la canción misteriosa</div>
+        <div class="audio-controls">
+          <button id="btn-play-pause" class="btn btn-primary btn-play">▶ Escuchar</button>
+          <button id="btn-restart-audio" class="btn btn-secondary" title="Volver al inicio del fragmento">↺</button>
+          <button id="btn-skip-20" class="btn btn-secondary" title="Adelantar 20 segundos">+20s</button>
+        </div>
+        <div class="token-actions">
+          <button id="btn-swap-song" class="btn btn-ghost btn-sm">Cambiar canción (-1 🪙)</button>
+          <button id="btn-buy-card" class="btn btn-ghost btn-sm">Canjear carta (-3 🪙)</button>
+        </div>
+        <button id="btn-error-skip" class="btn btn-warning btn-sm hidden">
+          Video restringido en YouTube · Pasar gratis a otra canción
+        </button>
+      </section>
+
+      <!-- LÍNEA DE TIEMPO -->
+      <section class="card">
+        <div class="section-head">
+          <h3>Tu línea de tiempo</h3>
+          <span class="hint">Toca dónde va la canción</span>
+        </div>
+        <div id="timeline-container" class="timeline"></div>
+      </section>
+
+      <!-- PANEL DE CONFIRMACIÓN Y ROBOS -->
+      <section id="action-panel" class="card hidden">
+        <div id="selected-slot-label" class="selected-banner"></div>
+
+        <div class="checks">
+          <label id="bonus-title-row" class="toggle-row">
+            <input type="checkbox" id="check-bonus-title" />
+            <span id="bonus-title-label">Acertó título y artista (+1 🪙)</span>
+          </label>
+          <label id="exact-year-row" class="toggle-row hidden">
+            <input type="checkbox" id="check-exact-year" />
+            <span>Acertó el año exacto</span>
+          </label>
+        </div>
+
+        <div id="steals-section" class="steals-box">
+          <div class="section-head">
+            <h4>Robos ("¡HITSTER!")</h4>
+            <button id="btn-open-steal" class="btn btn-secondary btn-sm">+ Registrar robo (-1 🪙)</button>
+          </div>
+          <div id="steals-list" class="steals-list"></div>
+        </div>
+
+        <button id="btn-reveal" class="btn btn-primary btn-lg">Revelar canción</button>
+      </section>
+
+      <!-- PANEL DE REVELACIÓN -->
+      <section id="reveal-panel" class="card reveal-card hidden">
+        <div id="reveal-badge" class="reveal-badge"></div>
+        <div id="reveal-year" class="reveal-year">—</div>
+        <h3 id="reveal-title" class="reveal-title">—</h3>
+        <p id="reveal-artist" class="reveal-artist">—</p>
+        <a id="reveal-yt-link" class="yt-link" href="#" target="_blank" rel="noopener noreferrer">
+          Abrir canción en YouTube ↗
+        </a>
+        <div id="reveal-summary" class="reveal-summary"></div>
+        <button id="btn-next-turn" class="btn btn-primary btn-lg">Siguiente turno</button>
+      </section>
+    </section>
+
+    <!-- PANTALLA 3: VICTORIA / FIN -->
+    <section id="winner-screen" class="screen hidden">
+      <div class="card winner-card">
+        <span class="pill">Fin de la partida</span>
+        <h1 id="winner-title">¡Ganador!</h1>
+        <p id="winner-subtitle"></p>
+        <div id="final-standings" class="standings"></div>
+        <button id="btn-play-again" class="btn btn-primary btn-lg">Nueva partida</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL ROBO ¡HITSTER! -->
+  <div id="steal-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Registrar robo "¡HITSTER!"</h3>
+      <p class="hint">El rival gasta 1 ficha y elige un hueco distinto en esta línea de tiempo.</p>
+      <label class="field">
+        <span>Jugador que roba</span>
+        <select id="steal-player-select"></select>
+      </label>
+      <label class="field">
+        <span>Posición donde apuesta</span>
+        <select id="steal-slot-select"></select>
+      </label>
+      <div class="row-gap">
+        <button id="btn-cancel-steal" class="btn btn-ghost">Cancelar</button>
+        <button id="btn-confirm-steal" class="btn btn-primary">Confirmar robo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MARCADOR -->
+  <div id="scoreboard-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-tall">
+      <div class="section-head">
+        <h3>Marcador y líneas de tiempo</h3>
+        <button id="btn-close-scoreboard" class="btn btn-ghost btn-sm">Cerrar</button>
+      </div>
+      <div id="scoreboard-body" class="scoreboard-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- app.js se carga ANTES que la API para que onYouTubeIframeAPIReady ya exista -->
+  <script src="songs.js"></script>
+  <script src="app.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

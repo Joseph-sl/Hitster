@@ -37,27 +37,30 @@
           <label class="field">
             <span>Modo</span>
             <select id="mode-select">
-              <option value="original">Original (2 fichas)</option>
-              <option value="pro">Pro (Año + Artista/Título)</option>
-              <option value="expert">Experto (+ Año exacto)</option>
-              <option value="coop">Cooperativo (5 fichas)</option>
+              <option value="original">Original</option>
+              <option value="pro">Pro</option>
+              <option value="expert">Experto</option>
+              <option value="coop">Cooperativo</option>
             </select>
           </label>
           <label class="field">
             <span>Meta de cartas</span>
             <select id="target-select">
-              <option value="6">6 cartas (Rápida)</option>
-              <option value="8">8 cartas (Media)</option>
-              <option value="10" selected>10 cartas (Oficial)</option>
+              <option value="6">6 (rápida)</option>
+              <option value="8">8 (media)</option>
+              <option value="10" selected>10 (oficial)</option>
             </select>
           </label>
-          <label class="field field-wide">
-            <span>Mazo de canciones</span>
-            <select id="deck-select">
-              <option value="chile">Chile 🇨🇱</option>
-              <option value="intl">Original (internacional) 🌎</option>
-            </select>
-          </label>
+          <div class="field field-wide">
+            <span>Categorías (elige una o mezcla varias)</span>
+            <div id="deck-select" class="deck-chips">
+              <label class="deck-chip"><input type="checkbox" value="chile" checked /> <span>🇨🇱 Chile</span></label>
+              <label class="deck-chip"><input type="checkbox" value="intl" /> <span>🌎 Original</span></label>
+              <label class="deck-chip"><input type="checkbox" value="latino" /> <span>💃 Latino</span></label>
+            </div>
+            <span id="deck-count" class="hint"></span>
+          </div>
+          <p id="mode-help" class="hint field-wide"></p>
         </div>
       </div>
 
@@ -154,14 +157,12 @@
         <div id="reveal-checks" class="checks">
           <p class="hint checks-title">📅 La posición en la línea de tiempo se revisa sola con el año.</p>
           <div id="bonus-title-row" class="choice-row">
-            <span id="bonus-title-label">¿Dijeron bien el título y el artista?</span>
-            <div class="choice-btns">
-              <button type="button" class="choice-btn" data-choice="bonusTitle" data-val="1">✅ Acertaron</button>
-              <button type="button" class="choice-btn" data-choice="bonusTitle" data-val="0">❌ Se equivocaron</button>
-            </div>
+            <span>¿Quién dijo <b>primero</b> el título y el artista correctos?</span>
+            <span id="bonus-title-label" class="hint"></span>
+            <div id="title-choices" class="choice-btns choice-multi"></div>
           </div>
           <div id="exact-year-row" class="choice-row hidden">
-            <span>¿Dijeron el año exacto?</span>
+            <span id="exact-year-label">¿El jugador en turno dijo el año exacto?</span>
             <div class="choice-btns">
               <button type="button" class="choice-btn" data-choice="exactYear" data-val="1">✅ Acertaron</button>
               <button type="button" class="choice-btn" data-choice="exactYear" data-val="0">❌ Se equivocaron</button>
@@ -184,6 +185,17 @@
       </div>
     </section>
   </main>
+
+  <!-- PANTALLA PASAR EL CELULAR -->
+  <div id="pass-modal" class="modal modal-solid hidden" role="dialog" aria-modal="true">
+    <div class="modal-card pass-card">
+      <div class="pass-icon">📱</div>
+      <p class="hint">Pásale el celular a</p>
+      <h2 id="pass-name">—</h2>
+      <p id="pass-info" class="hint"></p>
+      <button id="btn-pass-ready" class="btn btn-primary btn-lg">Estoy listo</button>
+    </div>
+  </div>
 
   <!-- MODAL ROBO ¡HITSTER! -->
   <div id="steal-modal" class="modal hidden" role="dialog" aria-modal="true">
@@ -221,6 +233,7 @@
   <!-- app.js se carga ANTES que la API para que onYouTubeIframeAPIReady ya exista -->
   <script src="songs.js"></script>
   <script src="songs-chile.js"></script>
+  <script src="songs-latino.js"></script>
   <script src="app.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
 </body>

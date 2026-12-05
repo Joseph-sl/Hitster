@@ -720,3 +720,82 @@ input[type="text"], select {
   background: rgba(239, 68, 68, 0.18);
   color: #fca5a5;
 }
+
+.choice-multi {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+.choice-btn.active[data-val="active"] {
+  border-color: var(--ok);
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+.choice-btn.active.rival {
+  border-color: var(--warn);
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+}
+
+.choice-btn.active[data-val="none"] {
+  border-color: var(--danger);
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+.modal-solid {
+  background: var(--bg);
+}
+
+.pass-card {
+  text-align: center;
+  align-items: center;
+}
+
+.pass-card h2 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.pass-icon {
+  font-size: 3rem;
+}
+
+.deck-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.deck-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.deck-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.deck-chip:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(255, 46, 122, 0.16);
+  color: #fff;
+}
+
+.deck-chip.checked {
+  border-color: var(--accent);
+  background: rgba(255, 46, 122, 0.16);
+  color: #fff;
+}

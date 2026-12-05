@@ -24,6 +24,7 @@
     resumeBanner: $("resume-banner"),
     mode: $("mode-select"),
     deck: $("deck-select"),
+    deckCount: $("deck-count"),
     target: $("target-select"),
     playersList: $("players-list"),
     playersCardTitle: document.querySelector("#players-setup-card h2"),
@@ -47,6 +48,11 @@
     actionPanel: $("action-panel"),
     slotLabel: $("selected-slot-label"),
     bonusTitleLabel: $("bonus-title-label"),
+    titleChoices: $("title-choices"),
+    exactYearLabel: $("exact-year-label"),
+    passModal: $("pass-modal"),
+    passName: $("pass-name"),
+    passInfo: $("pass-info"),
     exactRow: $("exact-year-row"),
     stealsSection: $("steals-section"),
     openSteal: $("btn-open-steal"),
@@ -71,13 +77,41 @@
     toast: $("toast"),
   };
 
-  const DECK_NAMES = { chile: "Chile", intl: "Original" };
+  const DECKS = {
+    chile: { name: "Chile", icon: "🇨🇱", songs: () => window.SONGS_CHILE },
+    intl: { name: "Original", icon: "🌎", songs: () => window.SONGS },
+    latino: { name: "Latino", icon: "💃", songs: () => window.SONGS_LATINO },
+  };
 
-  function deckSongs(deck) {
-    const intl = window.SONGS || [];
-    const chile = window.SONGS_CHILE || [];
-    const list = deck === "intl" ? intl : chile;
-    return list.filter((s) => s && s.youtubeId && s.year);
+  // Junta las categorías elegidas y quita repetidas (mismo video).
+  function deckSongs(keys) {
+    const seen = new Set();
+    const out = [];
+    keys.forEach((k) => {
+      (DECKS[k] && DECKS[k].songs() || []).forEach((s) => {
+        if (s && s.youtubeId && s.year && !seen.has(s.youtubeId)) {
+          seen.add(s.youtubeId);
+          out.push(s);
+        }
+      });
+    });
+    return out;
+  }
+
+  function selectedDecks() {
+    return Array.from(el.deck.querySelectorAll("input:checked")).map((i) => i.value);
+  }
+
+  function renderDeckChips() {
+    el.deck.querySelectorAll("label").forEach((l) => l.classList.toggle("checked", l.querySelector("input").checked));
+    const keys = selectedDecks();
+    el.deckCount.textContent = keys.length
+      ? `${deckSongs(keys).length} canciones en el mazo`
+      : "Elige al menos una categoría";
+  }
+
+  function decksLabel(keys) {
+    return (keys || []).map((k) => DECKS[k] ? DECKS[k].icon : "").join("");
   }
 
   let setupPlayers = loadJSON(PLAYERS_KEY) || [];
@@ -177,8 +211,16 @@
 
   /* ---------------- Configuración ---------------- */
 
+  const MODE_HELP = {
+    original: "Basta con ubicar bien la canción. Decir título y artista da +1 🪙. Empiezan con 2 🪙.",
+    pro: "Para quedarse la carta hay que ubicarla bien y decir título y artista.",
+    expert: "Como Pro, y además hay que decir el año exacto.",
+    coop: "Todos juntos con una sola línea de tiempo y 5 🪙. Cada fallo cuesta 1 🪙.",
+  };
+
   function renderSetup() {
     const coop = el.mode.value === "coop";
+    $("mode-help").textContent = MODE_HELP[el.mode.value] || "";
     el.playersCardTitle.textContent = coop ? "Integrantes del equipo" : "Jugadores o equipos";
     el.playersList.innerHTML = setupPlayers.length
       ? setupPlayers.map((name, i) => `
@@ -222,8 +264,12 @@
       toast("Agrega al menos 1 integrante");
       return;
     }
-    const deckName = el.deck.value;
-    const songs = deckSongs(deckName);
+    const decks = selectedDecks();
+    if (!decks.length) {
+      toast("Elige al menos una categoría de canciones");
+      return;
+    }
+    const songs = deckSongs(decks);
     const entities = coop ? 1 : setupPlayers.length;
     if (songs.length < entities + 5) {
       toast("No hay suficientes canciones en este mazo");
@@ -240,7 +286,7 @@
     state = {
       mode,
       target,
-      deckName,
+      decks,
       players,
       members: coop ? setupPlayers.slice() : [],
       memberTurn: 0,
@@ -250,16 +296,19 @@
       phase: "guess",
       selectedSlot: null,
       steals: [],
-      bonusTitle: null,
+      titleBy: null, // "active" | "none" | índice del rival que acertó primero
       exactYear: null,
+      awaitingPass: true,
       result: null,
       finished: false,
     };
     drawSong();
+    state.awaitingPass = true;
     save();
     show(el.game);
     renderGame();
     cueCurrent();
+    showPass();
   }
 
   /* ---------------- Turnos ---------------- */
@@ -273,7 +322,7 @@
     state.phase = "guess";
     state.selectedSlot = null;
     state.steals = [];
-    state.bonusTitle = null;
+    state.titleBy = null;
     state.exactYear = null;
     state.result = null;
     return true;
@@ -357,7 +406,7 @@
     if (state.phase !== "guess" || state.selectedSlot === null) return;
     state.phase = "reveal";
     state.result = null;
-    state.bonusTitle = null;
+    state.titleBy = null;
     state.exactYear = null;
     save();
     renderGame();
@@ -372,7 +421,10 @@
     const placedOk = isCorrectSlot(p.timeline, state.selectedSlot, song.year);
     const needTitle = mode === "pro" || mode === "expert";
     const needExact = mode === "expert";
-    const titleOk = state.bonusTitle === true;
+    const titleOk = state.titleBy === "active";
+    const rivalIdx = typeof state.titleBy === "number" ? state.titleBy : null;
+    const rival = rivalIdx !== null ? state.players[rivalIdx] : null;
+    const rivalGain = !!rival && rival.tokens < MAX_TOKENS;
     const exactOk = state.exactYear === true;
     const won = placedOk && (!needTitle || titleOk) && (!needExact || exactOk);
     // Solo el primer robo correcto (en orden de registro) se lleva la carta.
@@ -413,13 +465,19 @@
         ? `🪙 ${name} gana 1 ficha por acertar título y artista.`
         : `🪙 Ya ${isCoop() ? "tienen" : "tiene"} el máximo de ${MAX_TOKENS} fichas.`);
     }
-    if (state.bonusTitle === false && !needTitle) lines.push("🎤 No acertaron título y artista: sin ficha extra.");
+    if (rival) {
+      lines.push(rivalGain
+        ? `🎤 <b>${escapeHTML(rival.name)}</b> dijo primero el título y el artista: gana 1 ficha.`
+        : `🎤 ${escapeHTML(rival.name)} acertó el título y el artista, pero ya tiene el máximo de ${MAX_TOKENS} fichas.`);
+    } else if (state.titleBy === "none") {
+      lines.push("🎤 Nadie acertó el título y el artista.");
+    }
     if (loseToken) {
       lines.push(p.tokens - 1 > 0
         ? `El equipo pierde 1 ficha (quedarán ${p.tokens - 1}).`
         : "El equipo se queda sin fichas.");
     }
-    return { won, thief, gainToken, loseToken, badge, badgeText, lines };
+    return { won, thief, gainToken, loseToken, rivalIdx, rivalGain, badge, badgeText, lines };
   }
 
   function applyTurn() {
@@ -429,6 +487,7 @@
     else if (r.thief) insertSorted(state.players[r.thief.player].timeline, state.current);
     if (r.gainToken) p.tokens += 1;
     if (r.loseToken) p.tokens -= 1;
+    if (r.rivalGain) state.players[r.rivalIdx].tokens += 1;
     state.result = { badge: r.badge, badgeText: r.badgeText, lines: r.lines, applied: true };
   }
 
@@ -445,10 +504,23 @@
     return null;
   }
 
+  function showPass() {
+    if (!state || !state.awaitingPass) {
+      el.passModal.classList.add("hidden");
+      return;
+    }
+    const p = activePlayer();
+    el.passName.textContent = activeName();
+    el.passInfo.textContent = isCoop()
+      ? `Equipo: ${p.timeline.length}/${state.target} cartas · 🪙 ${p.tokens}`
+      : `${p.timeline.length}/${state.target} cartas · 🪙 ${p.tokens}`;
+    el.passModal.classList.remove("hidden");
+  }
+
   function nextTurn() {
     if (state.phase !== "reveal") return;
     if (!state.result) {
-      if (answerMissing("bonusTitle") || (state.mode === "expert" && answerMissing("exactYear"))) return;
+      if (answersMissing()) return;
       applyTurn();
     }
     stopAudio();
@@ -460,10 +532,12 @@
     state.turn = (state.turn + 1) % state.players.length;
     if (isCoop()) state.memberTurn = (state.memberTurn + 1) % Math.max(1, state.members.length);
     drawSong();
+    state.awaitingPass = true;
     save();
     renderGame();
     cueCurrent();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    showPass();
+    window.scrollTo({ top: 0 });
   }
 
   function finishGame(end) {
@@ -612,25 +686,44 @@
     el.revealArtist.textContent = song.artist;
     el.revealLink.href = youtubeURL(song);
     el.revealChecks.classList.toggle("hidden", !pending);
-    el.bonusTitleLabel.textContent = mode === "pro" || mode === "expert"
-      ? "¿Dijeron bien el título y el artista? (obligatorio en este modo)"
-      : "¿Dijeron bien el título y el artista? (si aciertan: +1 🪙)";
-    el.exactRow.classList.toggle("hidden", mode !== "expert");
-    el.revealChecks.querySelectorAll("[data-choice]").forEach((b) => {
-      const v = state[b.dataset.choice];
-      b.classList.toggle("active", v !== null && v !== undefined && String(Number(v)) === b.dataset.val);
+    el.bonusTitleLabel.textContent = isCoop()
+      ? "Si aciertan: +1 🪙 para el equipo."
+      : mode === "pro" || mode === "expert"
+        ? `${activeName()} lo necesita para quedarse la carta. Si un rival lo dice primero, gana +1 🪙.`
+        : "Quien lo diga primero gana +1 🪙.";
+    const opts = [{ val: "active", label: isCoop() ? "✅ El equipo" : `✅ ${activeName()} (en turno)` }];
+    if (!isCoop()) {
+      state.players.forEach((pl, i) => {
+        if (i !== state.turn) opts.push({ val: String(i), label: `🕵️ ${pl.name}`, rival: true });
+      });
+    }
+    opts.push({ val: "none", label: "❌ Nadie" });
+    const cur = state.titleBy === null || state.titleBy === undefined ? null : String(state.titleBy);
+    el.titleChoices.innerHTML = opts.map((o) =>
+      `<button type="button" class="choice-btn${o.rival ? " rival" : ""}${cur === o.val ? " active" : ""}" data-title="${o.val}">${escapeHTML(o.label)}</button>`
+    ).join("");
+    const showExact = mode === "expert" && state.titleBy === "active";
+    el.exactRow.classList.toggle("hidden", !showExact);
+    el.exactYearLabel.textContent = `¿${activeName()} dijo el año exacto?`;
+    el.exactRow.querySelectorAll("[data-choice]").forEach((b) => {
+      const v = state.exactYear;
+      b.classList.toggle("active", (v === true && b.dataset.val === "1") || (v === false && b.dataset.val === "0"));
     });
-    const missing = pending && (answerMissing("bonusTitle") || (mode === "expert" && answerMissing("exactYear")));
+    const missing = pending && answersMissing();
     el.revealSummary.innerHTML = r.lines.map((l) => `<div>${l}</div>`).join("");
     el.nextTurn.disabled = missing;
     el.nextTurn.textContent = missing
-      ? "Marca si acertaron para continuar"
+      ? "Marca quién acertó para continuar"
       : pending ? "Confirmar y siguiente turno" : (checkEnd() ? "Ver resultados" : "Siguiente turno");
     if (!ytReady || yt.getPlayerState() !== YT.PlayerState.PLAYING) setStatus("Canción revelada · puedes seguir escuchándola");
   }
 
-  function answerMissing(key) {
-    return state[key] !== true && state[key] !== false;
+  function answersMissing() {
+    const titleMissing = state.titleBy === null || state.titleBy === undefined;
+    // El año exacto solo importa en Experto y si el jugador en turno ubicó bien y dijo el título.
+    const exactMissing = state.mode === "expert" && state.titleBy === "active" &&
+      state.exactYear !== true && state.exactYear !== false;
+    return titleMissing || exactMissing;
   }
 
   function youtubeURL(song) {
@@ -643,7 +736,7 @@
     el.turnName.textContent = isCoop() ? `${activeName()} (Equipo)` : p.name;
     el.turnCards.textContent = `${p.timeline.length}/${state.target}`;
     el.turnTokens.textContent = `🪙 ${p.tokens}`;
-    const deckLabel = state.deckName === "intl" ? "🌎" : "🇨🇱";
+    const deckLabel = decksLabel(state.decks);
     el.deckRemaining.textContent = `${deckLabel} Quedan ${state.deck.length} · Modo ${MODE_NAMES[state.mode]}`;
     el.swap.disabled = !guessing || p.tokens < SWAP_COST || !state.deck.length;
     el.buy.disabled = !guessing || p.tokens < BUY_COST;
@@ -801,9 +894,16 @@
   /* ---------------- Eventos ---------------- */
 
   el.mode.addEventListener("change", renderSetup);
-  try { const d = localStorage.getItem("hitster-web-deck"); if (d && DECK_NAMES[d]) el.deck.value = d; } catch (e) { /* nada */ }
+  try {
+    const saved = JSON.parse(localStorage.getItem("hitster-web-decks") || "null");
+    if (Array.isArray(saved) && saved.length) {
+      el.deck.querySelectorAll("input").forEach((i) => { i.checked = saved.includes(i.value); });
+    }
+  } catch (e) { /* nada */ }
+  renderDeckChips();
   el.deck.addEventListener("change", () => {
-    try { localStorage.setItem("hitster-web-deck", el.deck.value); } catch (e) { /* nada */ }
+    renderDeckChips();
+    try { localStorage.setItem("hitster-web-decks", JSON.stringify(selectedDecks())); } catch (e) { /* nada */ }
   });
   $("btn-add-player").addEventListener("click", addPlayer);
   el.newPlayer.addEventListener("keydown", (e) => {
@@ -830,9 +930,16 @@
       return;
     }
     state = saved;
+    if (state.titleBy === undefined) {
+      state.titleBy = state.bonusTitle === true ? "active" : state.bonusTitle === false ? "none" : null;
+    }
+    delete state.bonusTitle;
+    if (!Array.isArray(state.decks)) state.decks = [state.deckName === "chile" ? "chile" : "intl"];
+    state.awaitingPass = state.phase === "guess";
     show(el.game);
     renderGame();
     cueCurrent();
+    showPass();
   });
   $("btn-discard-save").addEventListener("click", () => {
     clearSave();
@@ -861,9 +968,17 @@
     if (btn) selectSlot(parseInt(btn.dataset.slot, 10));
   });
   el.revealChecks.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-choice]");
-    if (!btn || state.phase !== "reveal" || state.result) return;
-    state[btn.dataset.choice] = btn.dataset.val === "1";
+    if (state.phase !== "reveal" || state.result) return;
+    const t = e.target.closest("[data-title]");
+    const c = e.target.closest("[data-choice]");
+    if (t) {
+      const v = t.dataset.title;
+      state.titleBy = v === "active" || v === "none" ? v : parseInt(v, 10);
+    } else if (c) {
+      state[c.dataset.choice] = c.dataset.val === "1";
+    } else {
+      return;
+    }
     save();
     renderReveal();
   });
@@ -877,6 +992,11 @@
   el.reveal.addEventListener("click", revealSong);
   el.nextTurn.addEventListener("click", nextTurn);
 
+  $("btn-pass-ready").addEventListener("click", () => {
+    state.awaitingPass = false;
+    save();
+    showPass();
+  });
   $("btn-scoreboard").addEventListener("click", openScoreboard);
   $("btn-close-scoreboard").addEventListener("click", () => el.scoreModal.classList.add("hidden"));
   [el.stealModal, el.scoreModal].forEach((m) => m.addEventListener("click", (e) => {
@@ -887,6 +1007,7 @@
     stopAudio();
     state = null;
     clearSave();
+    el.passModal.classList.add("hidden");
     show(el.setup);
     renderSetup();
   });

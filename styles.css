@@ -650,3 +650,33 @@ input[type="text"], select {
   max-width: 90vw;
   text-align: center;
 }
+
+.say-hint {
+  margin-bottom: 12px;
+}
+
+.checks-title {
+  text-align: left;
+}
+
+.reveal-card .checks {
+  text-align: left;
+}
+
+.error-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.error-actions a.btn {
+  text-decoration: none;
+  display: block;
+}
+
+.error-actions small {
+  display: block;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 2px;
+}

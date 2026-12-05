@@ -9,7 +9,13 @@ de la meta.
 2. El jugador en turno toca **▶ Escuchar** (sin mirar la pantalla de los demás).
 3. Toca el hueco de la línea de tiempo donde crees que va la canción.
 4. Los rivales pueden registrar un **robo** gastando 1 ficha y apostando otro hueco.
-5. **Revelar canción**: si acertaste te quedas la carta; si no, el primer robo correcto se la lleva.
+5. **Revelar canción**: aparece el año, título y artista. Recién ahí se marca si dijeron bien
+   el título y artista (y el año exacto en modo Experto), y se toca **Confirmar**.
+   Si acertaste te quedas la carta; si no, el primer robo correcto se la lleva.
+
+Si un video está bloqueado para reproducirse en la página, aparece un botón para abrirlo en
+YouTube (que lo abra alguien que no esté adivinando, porque muestra el título) o para pasar
+gratis a otra canción.
 
 ### Modos
 - **Original**: basta con la posición. Acertar título y artista da +1 ficha (máx. 5).
@@ -22,9 +28,8 @@ La partida se guarda sola en el navegador y se puede continuar.
 
 ## Mazos
 En la configuración puedes elegir el mazo:
-- **Chile 🇨🇱 + Internacional** (por defecto, en el espíritu de la edición chilena)
-- **Solo música chilena**: 49 temas, de Violeta Parra (1964) a Kidd Voodoo (2026)
-- **Solo internacional**: 79 éxitos de 1975 a 2023
+- **Chile 🇨🇱**: 49 temas chilenos, de Cecilia (1964) a Kidd Voodoo (2026)
+- **Original 🌎**: 79 éxitos internacionales de 1975 a 2023
 
 ## Canciones
 Edita `songs.js` (internacional) o `songs-chile.js` (chilenas) para agregar o corregir canciones (`youtubeId` es el código del enlace

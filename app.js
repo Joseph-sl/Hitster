@@ -39,6 +39,10 @@
     swap: $("btn-swap-song"),
     buy: $("btn-buy-card"),
     errorSkip: $("btn-error-skip"),
+    errorActions: $("error-actions"),
+    errorOpen: $("btn-error-open"),
+    sayHint: $("say-it-hint"),
+    revealChecks: $("reveal-checks"),
     timeline: $("timeline-container"),
     actionPanel: $("action-panel"),
     slotLabel: $("selected-slot-label"),
@@ -69,12 +73,12 @@
     toast: $("toast"),
   };
 
-  const DECK_NAMES = { "chile-mix": "Chile + Internacional", chile: "Chile", intl: "Internacional" };
+  const DECK_NAMES = { chile: "Chile", intl: "Original" };
 
   function deckSongs(deck) {
     const intl = window.SONGS || [];
     const chile = window.SONGS_CHILE || [];
-    const list = deck === "chile" ? chile : deck === "intl" ? intl : chile.concat(intl);
+    const list = deck === "intl" ? intl : chile;
     return list.filter((s) => s && s.youtubeId && s.year);
   }
 
@@ -329,6 +333,7 @@
     state.result = {
       badge: "ok",
       badgeText: "Carta canjeada",
+      applied: true,
       lines: [`<b>${escapeHTML(activeName())}</b> canjeó ${BUY_COST} 🪙 y la carta se colocó en su línea de tiempo.`],
     };
     save();
@@ -348,8 +353,20 @@
     el.actionPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
+  // Al revelar solo se muestra la canción. El resultado se calcula en vivo según lo que
+  // marquen (título/artista, año exacto) y se aplica recién al confirmar.
   function revealSong() {
     if (state.phase !== "guess" || state.selectedSlot === null) return;
+    state.phase = "reveal";
+    state.result = null;
+    state.bonusTitle = false;
+    state.exactYear = false;
+    save();
+    renderGame();
+    el.revealPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function evaluateTurn() {
     const p = activePlayer();
     const song = state.current;
     const mode = state.mode;
@@ -362,39 +379,27 @@
     const won = placedOk && (!needTitle || titleOk) && (!needExact || exactOk);
     // Solo el primer robo correcto (en orden de registro) se lleva la carta.
     const thief = won ? null : state.steals.find((s) => isCorrectSlot(p.timeline, s.slot, song.year)) || null;
+    const gainToken = !needTitle && titleOk && p.tokens < MAX_TOKENS;
+    const loseToken = isCoop() && !won;
     const lines = [];
     let badge, badgeText;
 
-    // Fichas por acertar título y artista (modos Original y Cooperativo)
-    if (!needTitle && titleOk) {
-      if (p.tokens < MAX_TOKENS) {
-        p.tokens += 1;
-        lines.push(`🪙 ${name} gana 1 ficha por acertar título y artista.`);
-      } else {
-        lines.push(`🪙 ${isCoop() ? "El equipo ya tiene" : name + " ya tiene"} el máximo de ${MAX_TOKENS} fichas.`);
-      }
-    }
-
     if (won) {
-      p.timeline.splice(state.selectedSlot, 0, song);
       badge = "ok";
       badgeText = "¡Correcto!";
-      lines.unshift(`✅ ${name} ubicó bien la canción y se queda con la carta.`);
+      lines.push(`✅ ${name} ubicó bien la canción y se queda con la carta.`);
     } else {
       if (!placedOk) {
-        lines.unshift(`❌ ${name} la ubicó ${escapeHTML(slotLabel(p.timeline, state.selectedSlot).toLowerCase())}, pero es de ${song.year}.`);
+        lines.push(`❌ ${name} la ubicó ${escapeHTML(slotLabel(p.timeline, state.selectedSlot).toLowerCase())}, pero es de ${song.year}.`);
       } else if (needTitle && !titleOk) {
-        lines.unshift(`⚠️ Buena posición, pero en modo ${MODE_NAMES[mode]} había que acertar título y artista.`);
+        lines.push(`⚠️ Buena posición, pero en modo ${MODE_NAMES[mode]} hay que acertar título y artista.`);
       } else {
-        lines.unshift(`⚠️ Buena posición, pero en modo Experto había que acertar el año exacto.`);
+        lines.push("⚠️ Buena posición, pero en modo Experto hay que acertar el año exacto.");
       }
-
       if (thief) {
-        const tp = state.players[thief.player];
-        insertSorted(tp.timeline, song);
         badge = "steal";
         badgeText = "¡Robo exitoso!";
-        lines.push(`🕵️ <b>${escapeHTML(tp.name)}</b> acertó con su robo y se lleva la carta.`);
+        lines.push(`🕵️ <b>${escapeHTML(state.players[thief.player].name)}</b> acertó con su robo y se lleva la carta.`);
       } else {
         badge = "fail";
         badgeText = "Fallaste";
@@ -403,22 +408,29 @@
       state.steals.filter((s) => s !== thief).forEach((s) => {
         lines.push(`${escapeHTML(state.players[s.player].name)} falló su robo (${escapeHTML(slotLabel(p.timeline, s.slot).toLowerCase())}).`);
       });
-
-      if (isCoop()) {
-        p.tokens -= 1;
-        lines.push(p.tokens > 0
-          ? `El equipo pierde 1 ficha (quedan ${p.tokens}).`
-          : "El equipo se quedó sin fichas.");
-      }
     }
-
     if (won && state.steals.length) lines.push("Los robos no cuentan porque la carta era del jugador en turno.");
+    if (!needTitle && titleOk) {
+      lines.push(gainToken
+        ? `🪙 ${name} gana 1 ficha por acertar título y artista.`
+        : `🪙 Ya ${isCoop() ? "tienen" : "tiene"} el máximo de ${MAX_TOKENS} fichas.`);
+    }
+    if (loseToken) {
+      lines.push(p.tokens - 1 > 0
+        ? `El equipo pierde 1 ficha (quedarán ${p.tokens - 1}).`
+        : "El equipo se queda sin fichas.");
+    }
+    return { won, thief, gainToken, loseToken, badge, badgeText, lines };
+  }
 
-    state.phase = "reveal";
-    state.result = { badge, badgeText, lines };
-    save();
-    renderGame();
-    el.revealPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  function applyTurn() {
+    const r = evaluateTurn();
+    const p = activePlayer();
+    if (r.won) p.timeline.splice(state.selectedSlot, 0, state.current);
+    else if (r.thief) insertSorted(state.players[r.thief.player].timeline, state.current);
+    if (r.gainToken) p.tokens += 1;
+    if (r.loseToken) p.tokens -= 1;
+    state.result = { badge: r.badge, badgeText: r.badgeText, lines: r.lines, applied: true };
   }
 
   function checkEnd() {
@@ -436,6 +448,7 @@
 
   function nextTurn() {
     if (state.phase !== "reveal") return;
+    if (!state.result) applyTurn();
     stopAudio();
     const end = checkEnd();
     if (end) {
@@ -569,12 +582,9 @@
     const tl = activePlayer().timeline;
     const mode = state.mode;
     el.slotLabel.textContent = `📍 ${activeName()} apuesta: ${slotLabel(tl, state.selectedSlot)}`;
-    el.bonusTitle.checked = state.bonusTitle;
-    el.exactYear.checked = state.exactYear;
-    el.bonusTitleLabel.textContent = mode === "pro" || mode === "expert"
-      ? "Acertó título y artista (obligatorio)"
-      : "Acertó título y artista (+1 🪙)";
-    el.exactRow.classList.toggle("hidden", mode !== "expert");
+    el.sayHint.textContent = mode === "expert"
+      ? "🗣️ Antes de revelar, digan en voz alta el título, el artista y el año exacto."
+      : "🗣️ Antes de revelar, digan en voz alta el título y el artista.";
     el.stealsSection.classList.toggle("hidden", isCoop());
     el.stealsList.innerHTML = state.steals.length
       ? state.steals.map((s, i) => `
@@ -586,21 +596,33 @@
   }
 
   function renderReveal() {
-    const show = state.phase === "reveal" && state.result;
+    const show = state.phase === "reveal";
     el.revealPanel.classList.toggle("hidden", !show);
     if (!show) return;
     const song = state.current;
-    const r = state.result;
+    const pending = !state.result;
+    const r = pending ? evaluateTurn() : state.result;
+    const mode = state.mode;
     el.revealBadge.className = `reveal-badge badge-${r.badge}`;
     el.revealBadge.textContent = r.badgeText;
     el.revealYear.textContent = song.year;
     el.revealTitle.textContent = song.title;
     el.revealArtist.textContent = song.artist;
-    el.revealLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(song.youtubeId)}`;
+    el.revealLink.href = youtubeURL(song);
+    el.revealChecks.classList.toggle("hidden", !pending);
+    el.bonusTitle.checked = state.bonusTitle;
+    el.exactYear.checked = state.exactYear;
+    el.bonusTitleLabel.textContent = mode === "pro" || mode === "expert"
+      ? "Acertaron título y artista (obligatorio en este modo)"
+      : "Acertaron título y artista (+1 🪙)";
+    el.exactRow.classList.toggle("hidden", mode !== "expert");
     el.revealSummary.innerHTML = r.lines.map((l) => `<div>${l}</div>`).join("");
+    el.nextTurn.textContent = pending ? "Confirmar y siguiente turno" : (checkEnd() ? "Ver resultados" : "Siguiente turno");
     if (!ytReady || yt.getPlayerState() !== YT.PlayerState.PLAYING) setStatus("Canción revelada · puedes seguir escuchándola");
-    const end = checkEnd();
-    el.nextTurn.textContent = end ? "Ver resultados" : "Siguiente turno";
+  }
+
+  function youtubeURL(song) {
+    return `https://www.youtube.com/watch?v=${encodeURIComponent(song.youtubeId)}`;
   }
 
   function renderGame() {
@@ -609,8 +631,8 @@
     el.turnName.textContent = isCoop() ? `${activeName()} (Equipo)` : p.name;
     el.turnCards.textContent = `${p.timeline.length}/${state.target}`;
     el.turnTokens.textContent = `🪙 ${p.tokens}`;
-    el.deckRemaining.textContent = `Mazo: ${state.deck.length} · ${MODE_NAMES[state.mode]}` +
-      (state.deckName ? ` · ${DECK_NAMES[state.deckName] || ""}` : "");
+    const deckLabel = state.deckName === "intl" ? "🌎" : "🇨🇱";
+    el.deckRemaining.textContent = `${deckLabel} Quedan ${state.deck.length} · Modo ${MODE_NAMES[state.mode]}`;
     el.swap.disabled = !guessing || p.tokens < SWAP_COST || !state.deck.length;
     el.buy.disabled = !guessing || p.tokens < BUY_COST;
     el.swap.classList.toggle("hidden", isCoop());
@@ -689,7 +711,7 @@
   }
 
   function cueCurrent() {
-    el.errorSkip.classList.add("hidden");
+    el.errorActions.classList.add("hidden");
     el.playPause.textContent = "▶ Escuchar";
     if (!state || !state.current) return;
     if (state.phase === "reveal") {
@@ -757,7 +779,11 @@
     clearTimeout(playWatchdog);
     el.playPause.textContent = "▶ Escuchar";
     setStatus(`Este video no se puede reproducir aquí (error ${e.data}).`);
-    if (state && state.phase === "guess") el.errorSkip.classList.remove("hidden");
+    if (state && state.current) {
+      el.errorOpen.href = youtubeURL(state.current);
+      el.errorActions.classList.remove("hidden");
+      el.errorSkip.classList.toggle("hidden", state.phase !== "guess");
+    }
   }
 
   /* ---------------- Eventos ---------------- */
@@ -825,10 +851,12 @@
   el.bonusTitle.addEventListener("change", () => {
     state.bonusTitle = el.bonusTitle.checked;
     save();
+    renderReveal();
   });
   el.exactYear.addEventListener("change", () => {
     state.exactYear = el.exactYear.checked;
     save();
+    renderReveal();
   });
   el.openSteal.addEventListener("click", openStealModal);
   el.stealsList.addEventListener("click", (e) => {

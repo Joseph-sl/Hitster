@@ -23,6 +23,7 @@
     winner: $("winner-screen"),
     resumeBanner: $("resume-banner"),
     mode: $("mode-select"),
+    deck: $("deck-select"),
     target: $("target-select"),
     playersList: $("players-list"),
     playersCardTitle: document.querySelector("#players-setup-card h2"),
@@ -67,6 +68,15 @@
     scoreBody: $("scoreboard-body"),
     toast: $("toast"),
   };
+
+  const DECK_NAMES = { "chile-mix": "Chile + Internacional", chile: "Chile", intl: "Internacional" };
+
+  function deckSongs(deck) {
+    const intl = window.SONGS || [];
+    const chile = window.SONGS_CHILE || [];
+    const list = deck === "chile" ? chile : deck === "intl" ? intl : chile.concat(intl);
+    return list.filter((s) => s && s.youtubeId && s.year);
+  }
 
   let setupPlayers = loadJSON(PLAYERS_KEY) || [];
   let state = null;
@@ -210,10 +220,11 @@
       toast("Agrega al menos 1 integrante");
       return;
     }
-    const songs = (window.SONGS || []).filter((s) => s && s.youtubeId && s.year);
+    const deckName = el.deck.value;
+    const songs = deckSongs(deckName);
     const entities = coop ? 1 : setupPlayers.length;
     if (songs.length < entities + 5) {
-      toast("No hay suficientes canciones en songs.js");
+      toast("No hay suficientes canciones en este mazo");
       return;
     }
 
@@ -227,6 +238,7 @@
     state = {
       mode,
       target,
+      deckName,
       players,
       members: coop ? setupPlayers.slice() : [],
       memberTurn: 0,
@@ -597,7 +609,8 @@
     el.turnName.textContent = isCoop() ? `${activeName()} (Equipo)` : p.name;
     el.turnCards.textContent = `${p.timeline.length}/${state.target}`;
     el.turnTokens.textContent = `🪙 ${p.tokens}`;
-    el.deckRemaining.textContent = `Mazo: ${state.deck.length} · ${MODE_NAMES[state.mode]}`;
+    el.deckRemaining.textContent = `Mazo: ${state.deck.length} · ${MODE_NAMES[state.mode]}` +
+      (state.deckName ? ` · ${DECK_NAMES[state.deckName] || ""}` : "");
     el.swap.disabled = !guessing || p.tokens < SWAP_COST || !state.deck.length;
     el.buy.disabled = !guessing || p.tokens < BUY_COST;
     el.swap.classList.toggle("hidden", isCoop());
@@ -750,6 +763,10 @@
   /* ---------------- Eventos ---------------- */
 
   el.mode.addEventListener("change", renderSetup);
+  try { const d = localStorage.getItem("hitster-web-deck"); if (d && DECK_NAMES[d]) el.deck.value = d; } catch (e) { /* nada */ }
+  el.deck.addEventListener("change", () => {
+    try { localStorage.setItem("hitster-web-deck", el.deck.value); } catch (e) { /* nada */ }
+  });
   $("btn-add-player").addEventListener("click", addPlayer);
   el.newPlayer.addEventListener("keydown", (e) => {
     if (e.key === "Enter") addPlayer();

@@ -51,6 +51,14 @@
               <option value="10" selected>10 cartas (Oficial)</option>
             </select>
           </label>
+          <label class="field field-wide">
+            <span>Mazo de canciones</span>
+            <select id="deck-select">
+              <option value="chile-mix">Chile 🇨🇱 + Internacional (como la edición chilena)</option>
+              <option value="chile">Solo música chilena 🇨🇱</option>
+              <option value="intl">Solo internacional 🌎</option>
+            </select>
+          </label>
         </div>
       </div>
 
@@ -200,6 +208,7 @@
 
   <!-- app.js se carga ANTES que la API para que onYouTubeIframeAPIReady ya exista -->
   <script src="songs.js"></script>
+  <script src="songs-chile.js"></script>
   <script src="app.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
 </body>

@@ -20,8 +20,14 @@ de la meta.
 Fichas: cambiar canción (-1), canjear carta automática (-3), robar (-1).
 La partida se guarda sola en el navegador y se puede continuar.
 
+## Mazos
+En la configuración puedes elegir el mazo:
+- **Chile 🇨🇱 + Internacional** (por defecto, en el espíritu de la edición chilena)
+- **Solo música chilena**: 49 temas, de Violeta Parra (1964) a Kidd Voodoo (2026)
+- **Solo internacional**: 79 éxitos de 1975 a 2023
+
 ## Canciones
-Edita `songs.js` para agregar o corregir canciones (`youtubeId` es el código del enlace
+Edita `songs.js` (internacional) o `songs-chile.js` (chilenas) para agregar o corregir canciones (`youtubeId` es el código del enlace
 `youtube.com/watch?v=CODIGO`). Si un video no se puede incrustar, el juego muestra un botón
 para pasar gratis a otra canción.
 

@@ -221,6 +221,7 @@
   function renderSetup() {
     const coop = el.mode.value === "coop";
     $("mode-help").textContent = MODE_HELP[el.mode.value] || "";
+    $("title-rule-field").classList.toggle("hidden", coop);
     el.playersCardTitle.textContent = coop ? "Integrantes del equipo" : "Jugadores o equipos";
     el.playersList.innerHTML = setupPlayers.length
       ? setupPlayers.map((name, i) => `
@@ -286,6 +287,7 @@
     state = {
       mode,
       target,
+      titleRule: coop ? "active" : $("title-rule-select").value,
       decks,
       players,
       members: coop ? setupPlayers.slice() : [],
@@ -470,7 +472,9 @@
         ? `🎤 <b>${escapeHTML(rival.name)}</b> dijo primero el título y el artista: gana 1 ficha.`
         : `🎤 ${escapeHTML(rival.name)} acertó el título y el artista, pero ya tiene el máximo de ${MAX_TOKENS} fichas.`);
     } else if (state.titleBy === "none") {
-      lines.push("🎤 Nadie acertó el título y el artista.");
+      lines.push(isCoop() || state.titleRule === "active"
+        ? `🎤 ${isCoop() ? "No acertaron" : name + " no acertó"} el título y el artista.`
+        : "🎤 Nadie acertó el título y el artista.");
     }
     if (loseToken) {
       lines.push(p.tokens - 1 > 0
@@ -686,18 +690,29 @@
     el.revealArtist.textContent = song.artist;
     el.revealLink.href = youtubeURL(song);
     el.revealChecks.classList.toggle("hidden", !pending);
-    el.bonusTitleLabel.textContent = isCoop()
-      ? "Si aciertan: +1 🪙 para el equipo."
-      : mode === "pro" || mode === "expert"
+    const pro = mode === "pro" || mode === "expert";
+    const onlyActive = isCoop() || state.titleRule === "active";
+    const opts = [];
+    if (onlyActive) {
+      $("title-question").textContent = isCoop()
+        ? "¿El equipo dijo bien el título y el artista?"
+        : `¿${activeName()} dijo bien el título y el artista?`;
+      el.bonusTitleLabel.textContent = pro
+        ? "Lo necesita para quedarse la carta."
+        : "Si acierta: +1 🪙.";
+      opts.push({ val: "active", label: isCoop() ? "✅ Acertaron" : "✅ Acertó" });
+      opts.push({ val: "none", label: isCoop() ? "❌ Se equivocaron" : "❌ Se equivocó" });
+    } else {
+      $("title-question").innerHTML = "¿Quién dijo <b>primero</b> el título y el artista correctos?";
+      el.bonusTitleLabel.textContent = pro
         ? `${activeName()} lo necesita para quedarse la carta. Si un rival lo dice primero, gana +1 🪙.`
         : "Quien lo diga primero gana +1 🪙.";
-    const opts = [{ val: "active", label: isCoop() ? "✅ El equipo" : `✅ ${activeName()} (en turno)` }];
-    if (!isCoop()) {
+      opts.push({ val: "active", label: `✅ ${activeName()} (en turno)` });
       state.players.forEach((pl, i) => {
         if (i !== state.turn) opts.push({ val: String(i), label: `🕵️ ${pl.name}`, rival: true });
       });
+      opts.push({ val: "none", label: "❌ Nadie" });
     }
-    opts.push({ val: "none", label: "❌ Nadie" });
     const cur = state.titleBy === null || state.titleBy === undefined ? null : String(state.titleBy);
     el.titleChoices.innerHTML = opts.map((o) =>
       `<button type="button" class="choice-btn${o.rival ? " rival" : ""}${cur === o.val ? " active" : ""}" data-title="${o.val}">${escapeHTML(o.label)}</button>`
@@ -900,6 +915,13 @@
       el.deck.querySelectorAll("input").forEach((i) => { i.checked = saved.includes(i.value); });
     }
   } catch (e) { /* nada */ }
+  try {
+    const tr = localStorage.getItem("hitster-web-title-rule");
+    if (tr === "all" || tr === "active") $("title-rule-select").value = tr;
+  } catch (e) { /* nada */ }
+  $("title-rule-select").addEventListener("change", () => {
+    try { localStorage.setItem("hitster-web-title-rule", $("title-rule-select").value); } catch (e) { /* nada */ }
+  });
   renderDeckChips();
   el.deck.addEventListener("change", () => {
     renderDeckChips();
@@ -934,6 +956,7 @@
       state.titleBy = state.bonusTitle === true ? "active" : state.bonusTitle === false ? "none" : null;
     }
     delete state.bonusTitle;
+    if (!state.titleRule) state.titleRule = "all";
     if (!Array.isArray(state.decks)) state.decks = [state.deckName === "chile" ? "chile" : "intl"];
     state.awaitingPass = state.phase === "guess";
     show(el.game);

@@ -15,7 +15,9 @@ no aparecen hasta revelar, así que no hay trampa.
 5. Los rivales pueden gritar **"¡HITSTER!"** y registrar un **robo**: gastan 1 ficha y apuestan
    a otro hueco (el robo es solo por la posición/año).
 6. **Revelar canción**: se ve el año, título y artista. La posición se revisa sola.
-7. Se marca **quién dijo primero el título y el artista**: el jugador en turno, un rival o nadie.
+7. Se marca quién acertó el título y el artista. En la configuración eliges la regla:
+   - **Cualquiera puede decirlo primero**: se marca el jugador en turno, un rival o nadie.
+   - **Solo el jugador en turno** (como el original): se marca ✅ Acertó / ❌ Se equivocó.
    En modo Experto también si el jugador en turno dijo el año exacto. Luego **Confirmar**.
    - Si el jugador en turno ubicó bien, se queda la carta; si no, el primer robo correcto se la lleva.
    - Quien dijo primero el título y artista gana +1 ficha (en Pro/Experto, el jugador en turno

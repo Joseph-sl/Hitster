@@ -154,14 +154,12 @@
         <div id="reveal-checks" class="checks">
           <p class="hint checks-title">📅 La posición en la línea de tiempo se revisa sola con el año.</p>
           <div id="bonus-title-row" class="choice-row">
-            <span id="bonus-title-label">¿Dijeron bien el título y el artista?</span>
-            <div class="choice-btns">
-              <button type="button" class="choice-btn" data-choice="bonusTitle" data-val="1">✅ Acertaron</button>
-              <button type="button" class="choice-btn" data-choice="bonusTitle" data-val="0">❌ Se equivocaron</button>
-            </div>
+            <span>¿Quién dijo <b>primero</b> el título y el artista correctos?</span>
+            <span id="bonus-title-label" class="hint"></span>
+            <div id="title-choices" class="choice-btns choice-multi"></div>
           </div>
           <div id="exact-year-row" class="choice-row hidden">
-            <span>¿Dijeron el año exacto?</span>
+            <span id="exact-year-label">¿El jugador en turno dijo el año exacto?</span>
             <div class="choice-btns">
               <button type="button" class="choice-btn" data-choice="exactYear" data-val="1">✅ Acertaron</button>
               <button type="button" class="choice-btn" data-choice="exactYear" data-val="0">❌ Se equivocaron</button>
@@ -184,6 +182,17 @@
       </div>
     </section>
   </main>
+
+  <!-- PANTALLA PASAR EL CELULAR -->
+  <div id="pass-modal" class="modal modal-solid hidden" role="dialog" aria-modal="true">
+    <div class="modal-card pass-card">
+      <div class="pass-icon">📱</div>
+      <p class="hint">Pásale el celular a</p>
+      <h2 id="pass-name">—</h2>
+      <p id="pass-info" class="hint"></p>
+      <button id="btn-pass-ready" class="btn btn-primary btn-lg">Estoy listo</button>
+    </div>
+  </div>
 
   <!-- MODAL ROBO ¡HITSTER! -->
   <div id="steal-modal" class="modal hidden" role="dialog" aria-modal="true">

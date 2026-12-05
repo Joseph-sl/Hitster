@@ -152,15 +152,21 @@
           Abrir canción en YouTube ↗
         </a>
         <div id="reveal-checks" class="checks">
-          <p class="hint checks-title">¿Qué dijeron <b>antes</b> de revelar?</p>
-          <label id="bonus-title-row" class="toggle-row">
-            <input type="checkbox" id="check-bonus-title" />
-            <span id="bonus-title-label">Acertaron título y artista (+1 🪙)</span>
-          </label>
-          <label id="exact-year-row" class="toggle-row hidden">
-            <input type="checkbox" id="check-exact-year" />
-            <span>Acertaron el año exacto</span>
-          </label>
+          <p class="hint checks-title">📅 La posición en la línea de tiempo se revisa sola con el año.</p>
+          <div id="bonus-title-row" class="choice-row">
+            <span id="bonus-title-label">¿Dijeron bien el título y el artista?</span>
+            <div class="choice-btns">
+              <button type="button" class="choice-btn" data-choice="bonusTitle" data-val="1">✅ Acertaron</button>
+              <button type="button" class="choice-btn" data-choice="bonusTitle" data-val="0">❌ Se equivocaron</button>
+            </div>
+          </div>
+          <div id="exact-year-row" class="choice-row hidden">
+            <span>¿Dijeron el año exacto?</span>
+            <div class="choice-btns">
+              <button type="button" class="choice-btn" data-choice="exactYear" data-val="1">✅ Acertaron</button>
+              <button type="button" class="choice-btn" data-choice="exactYear" data-val="0">❌ Se equivocaron</button>
+            </div>
+          </div>
         </div>
         <div id="reveal-summary" class="reveal-summary"></div>
         <button id="btn-next-turn" class="btn btn-primary btn-lg">Confirmar y siguiente turno</button>

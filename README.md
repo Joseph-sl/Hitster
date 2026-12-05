@@ -10,7 +10,8 @@ de la meta.
 3. Toca el hueco de la línea de tiempo donde crees que va la canción.
 4. Los rivales pueden registrar un **robo** gastando 1 ficha y apostando otro hueco.
 5. **Revelar canción**: aparece el año, título y artista. Recién ahí se marca si dijeron bien
-   el título y artista (y el año exacto en modo Experto), y se toca **Confirmar**.
+   el título y artista (✅ Acertaron / ❌ Se equivocaron; en Experto también el año exacto)
+   y se toca **Confirmar**. La posición en la línea de tiempo se revisa sola con el año.
    Si acertaste te quedas la carta; si no, el primer robo correcto se la lleva.
 
 Si un video está bloqueado para reproducirse en la página, aparece un botón para abrirlo en

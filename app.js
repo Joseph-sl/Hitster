@@ -46,10 +46,8 @@
     timeline: $("timeline-container"),
     actionPanel: $("action-panel"),
     slotLabel: $("selected-slot-label"),
-    bonusTitle: $("check-bonus-title"),
     bonusTitleLabel: $("bonus-title-label"),
     exactRow: $("exact-year-row"),
-    exactYear: $("check-exact-year"),
     stealsSection: $("steals-section"),
     openSteal: $("btn-open-steal"),
     stealsList: $("steals-list"),
@@ -252,8 +250,8 @@
       phase: "guess",
       selectedSlot: null,
       steals: [],
-      bonusTitle: false,
-      exactYear: false,
+      bonusTitle: null,
+      exactYear: null,
       result: null,
       finished: false,
     };
@@ -275,8 +273,8 @@
     state.phase = "guess";
     state.selectedSlot = null;
     state.steals = [];
-    state.bonusTitle = false;
-    state.exactYear = false;
+    state.bonusTitle = null;
+    state.exactYear = null;
     state.result = null;
     return true;
   }
@@ -359,8 +357,8 @@
     if (state.phase !== "guess" || state.selectedSlot === null) return;
     state.phase = "reveal";
     state.result = null;
-    state.bonusTitle = false;
-    state.exactYear = false;
+    state.bonusTitle = null;
+    state.exactYear = null;
     save();
     renderGame();
     el.revealPanel.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -374,8 +372,8 @@
     const placedOk = isCorrectSlot(p.timeline, state.selectedSlot, song.year);
     const needTitle = mode === "pro" || mode === "expert";
     const needExact = mode === "expert";
-    const titleOk = state.bonusTitle;
-    const exactOk = state.exactYear;
+    const titleOk = state.bonusTitle === true;
+    const exactOk = state.exactYear === true;
     const won = placedOk && (!needTitle || titleOk) && (!needExact || exactOk);
     // Solo el primer robo correcto (en orden de registro) se lleva la carta.
     const thief = won ? null : state.steals.find((s) => isCorrectSlot(p.timeline, s.slot, song.year)) || null;
@@ -415,6 +413,7 @@
         ? `🪙 ${name} gana 1 ficha por acertar título y artista.`
         : `🪙 Ya ${isCoop() ? "tienen" : "tiene"} el máximo de ${MAX_TOKENS} fichas.`);
     }
+    if (state.bonusTitle === false && !needTitle) lines.push("🎤 No acertaron título y artista: sin ficha extra.");
     if (loseToken) {
       lines.push(p.tokens - 1 > 0
         ? `El equipo pierde 1 ficha (quedarán ${p.tokens - 1}).`
@@ -448,7 +447,10 @@
 
   function nextTurn() {
     if (state.phase !== "reveal") return;
-    if (!state.result) applyTurn();
+    if (!state.result) {
+      if (answerMissing("bonusTitle") || (state.mode === "expert" && answerMissing("exactYear"))) return;
+      applyTurn();
+    }
     stopAudio();
     const end = checkEnd();
     if (end) {
@@ -610,15 +612,25 @@
     el.revealArtist.textContent = song.artist;
     el.revealLink.href = youtubeURL(song);
     el.revealChecks.classList.toggle("hidden", !pending);
-    el.bonusTitle.checked = state.bonusTitle;
-    el.exactYear.checked = state.exactYear;
     el.bonusTitleLabel.textContent = mode === "pro" || mode === "expert"
-      ? "Acertaron título y artista (obligatorio en este modo)"
-      : "Acertaron título y artista (+1 🪙)";
+      ? "¿Dijeron bien el título y el artista? (obligatorio en este modo)"
+      : "¿Dijeron bien el título y el artista? (si aciertan: +1 🪙)";
     el.exactRow.classList.toggle("hidden", mode !== "expert");
+    el.revealChecks.querySelectorAll("[data-choice]").forEach((b) => {
+      const v = state[b.dataset.choice];
+      b.classList.toggle("active", v !== null && v !== undefined && String(Number(v)) === b.dataset.val);
+    });
+    const missing = pending && (answerMissing("bonusTitle") || (mode === "expert" && answerMissing("exactYear")));
     el.revealSummary.innerHTML = r.lines.map((l) => `<div>${l}</div>`).join("");
-    el.nextTurn.textContent = pending ? "Confirmar y siguiente turno" : (checkEnd() ? "Ver resultados" : "Siguiente turno");
+    el.nextTurn.disabled = missing;
+    el.nextTurn.textContent = missing
+      ? "Marca si acertaron para continuar"
+      : pending ? "Confirmar y siguiente turno" : (checkEnd() ? "Ver resultados" : "Siguiente turno");
     if (!ytReady || yt.getPlayerState() !== YT.PlayerState.PLAYING) setStatus("Canción revelada · puedes seguir escuchándola");
+  }
+
+  function answerMissing(key) {
+    return state[key] !== true && state[key] !== false;
   }
 
   function youtubeURL(song) {
@@ -848,13 +860,10 @@
     const btn = e.target.closest("[data-slot]");
     if (btn) selectSlot(parseInt(btn.dataset.slot, 10));
   });
-  el.bonusTitle.addEventListener("change", () => {
-    state.bonusTitle = el.bonusTitle.checked;
-    save();
-    renderReveal();
-  });
-  el.exactYear.addEventListener("change", () => {
-    state.exactYear = el.exactYear.checked;
+  el.revealChecks.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-choice]");
+    if (!btn || state.phase !== "reveal" || state.result) return;
+    state[btn.dataset.choice] = btn.dataset.val === "1";
     save();
     renderReveal();
   });

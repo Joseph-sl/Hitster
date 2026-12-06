@@ -1733,6 +1733,23 @@
   $("btn-help").addEventListener("click", () => openHelp("all"));
   $("btn-close-help").addEventListener("click", () => el.helpModal.classList.add("hidden"));
 
+  // Transmitir a la TV: instrucciones según el dispositivo (abierta la del que se usa).
+  function openCast() {
+    const ua = navigator.userAgent || "";
+    const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const device = ios ? "iphone" : /Android/i.test(ua) ? "android" : "pc";
+    ["android", "iphone", "pc"].forEach((d) => { $(`cast-${d}`).open = d === device; });
+    el.toast.classList.add("hidden");
+    $("cast-modal").classList.remove("hidden");
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-cast]")) {
+      e.preventDefault();
+      openCast();
+    }
+  });
+  $("btn-close-cast").addEventListener("click", () => $("cast-modal").classList.add("hidden"));
+
   el.playPause.addEventListener("click", togglePlay);
   el.restart.addEventListener("click", () => {
     if (!ytReady) return;
@@ -1786,7 +1803,7 @@
   });
   $("btn-scoreboard").addEventListener("click", openScoreboard);
   $("btn-close-scoreboard").addEventListener("click", () => el.scoreModal.classList.add("hidden"));
-  [el.stealModal, el.scoreModal, el.helpModal, el.groupModal].forEach((m) => m.addEventListener("click", (e) => {
+  [el.stealModal, el.scoreModal, el.helpModal, el.groupModal, $("cast-modal")].forEach((m) => m.addEventListener("click", (e) => {
     if (e.target === m) m.classList.add("hidden");
   }));
   $("btn-pause-game").addEventListener("click", () => {

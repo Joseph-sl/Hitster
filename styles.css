@@ -1020,3 +1020,29 @@ input[type="number"], textarea {
 #group-modal-body .btn {
   width: 100%;
 }
+
+/* Transmitir a la TV */
+.cast-btn {
+  margin-top: 12px;
+}
+
+.cast-body details {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cast-body summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.cast-body ol,
+.cast-body ul {
+  padding-left: 20px;
+}
+
+.cast-body li {
+  margin: 6px 0;
+}

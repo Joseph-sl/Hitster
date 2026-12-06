@@ -21,6 +21,7 @@
         <span class="pill">Pass &amp; Play · 1 Celular</span>
         <h1>HITSTER <span>WEB</span></h1>
         <p>Escucha sin mirar, ubica el año y completa tu línea de tiempo.</p>
+        <button type="button" class="btn btn-secondary btn-sm cast-btn" data-cast>📺 Transmitir a la TV</button>
       </header>
 
       <div id="resume-banner" class="card banner hidden">
@@ -126,6 +127,7 @@
         <span id="deck-remaining">Mazo: 38</span>
         <div class="subbar-actions">
           <button id="btn-scoreboard" class="btn-link">Marcador</button>
+          <button type="button" class="btn-link" data-cast>📺 TV</button>
           <button type="button" class="btn-link" data-help="all">Ayuda</button>
           <button id="btn-pause-game" class="btn-link">Pausar</button>
           <button id="btn-reset-game" class="btn-link danger-text">Descartar</button>
@@ -305,6 +307,50 @@
           <h4>👥 Grupos</h4>
           <p>Cada grupo de jugadores queda guardado: se cuentan las partidas ganadas por cada uno y no se repiten canciones que el grupo ya escuchó (cuando se acaban las de una categoría, se repiten sus canciones más antiguas, pero todas las categorías elegidas siguen saliendo mezcladas). Puedes pausar una partida y seguirla otro día, y exportar el grupo a un archivo para pasarlo a otro celular.</p>
         </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TRANSMITIR A LA TV -->
+  <div id="cast-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cast-title">
+    <div class="modal-card modal-tall">
+      <div class="section-head">
+        <h3 id="cast-title">📺 Transmitir a la TV</h3>
+        <button id="btn-close-cast" class="btn btn-ghost btn-sm" type="button">Cerrar</button>
+      </div>
+      <div class="help-body cast-body">
+        <p>Se transmite la pantalla completa del celular o del computador a la TV (con Chromecast o Google TV): todos ven la línea de tiempo y la música suena por la TV. El celular o computador y la TV tienen que estar en la <b>misma red Wi-Fi</b>.</p>
+        <details id="cast-android">
+          <summary>🤖 Celular Android</summary>
+          <ol>
+            <li>Desliza dos veces desde arriba de la pantalla y toca <b>Transmitir</b> o <b>Transmitir pantalla</b> (en Samsung se llama <b>Smart View</b>). Si no está, abre la app <b>Google Home</b>, toca tu TV y luego <b>Transmitir mi pantalla</b>.</li>
+            <li>Elige tu TV o Chromecast y acepta.</li>
+            <li>Vuelve a esta página y juega como siempre: el sonido de las canciones sale por la TV.</li>
+          </ol>
+        </details>
+        <details id="cast-iphone">
+          <summary>🍎 iPhone o iPad</summary>
+          <p>El iPhone no puede transmitir la pantalla a un Chromecast por sí solo.</p>
+          <ul>
+            <li>Si la TV tiene <b>AirPlay</b> (Apple TV y muchas Samsung, LG, Sony y Philips nuevas): abre el <b>Centro de control</b>, toca <b>Duplicar pantalla</b> y elige la TV.</li>
+            <li>Con Chromecast necesitas una app de duplicar pantalla de la App Store (busca "duplicar pantalla Chromecast").</li>
+          </ul>
+        </details>
+        <details id="cast-pc">
+          <summary>💻 Computador (Chrome o Edge)</summary>
+          <ol>
+            <li>Abre el menú <b>⋮</b> del navegador → <b>Transmitir, guardar y compartir</b> → <b>Transmitir…</b></li>
+            <li>En <b>Fuentes</b> elige <b>Transmitir pestaña</b> y luego tu TV o Chromecast.</li>
+            <li>Así se transmiten esta pestaña y su sonido.</li>
+          </ol>
+        </details>
+        <h4>Consejos</h4>
+        <ul>
+          <li>Gira el celular en horizontal para que se vea más grande en la TV.</li>
+          <li>Activa <b>No interrumpir</b> para que las notificaciones no aparezcan en la TV.</li>
+          <li>La transmisión puede tener un segundo de retraso. Es normal.</li>
+          <li>Ojo: lo que se ve en el celular se ve en la TV. El título de la canción solo aparece al revelarla, así que no hay problema.</li>
+        </ul>
       </div>
     </div>
   </div>

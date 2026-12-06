@@ -67,6 +67,12 @@ videos de [songseeker-hitster-playlists](https://github.com/andygruber/songseeke
 Propias: 💃 Latino (~120), 🤘 Rock en español (38), 🇨🇱 Chile (64).
 En total hay unas 2.180 canciones distintas.
 
+## Transmitir a la TV
+El botón **📺 Transmitir a la TV** (inicio) o **📺 TV** (en la partida) explica cómo duplicar la pantalla
+en un Chromecast o Google TV desde Android, iPhone (con AirPlay o una app) o Chrome/Edge en el computador.
+Se transmite la pantalla completa con el sonido; la página no se conecta sola al Chromecast porque las
+canciones vienen de YouTube y no se pueden mandar a un receptor propio.
+
 ## Canciones
 Edita `songs.js` (Original mainstream, también incluida en Original), `songs-chile.js`, `songs-latino.js` o `songs-rock-es.js` para agregar
 o corregir canciones. `songs-oficial.js` tiene las de las ediciones oficiales en formato compacto (`youtubeId` es el código del enlace

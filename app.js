@@ -518,6 +518,7 @@
     const coop = el.mode.value === "coop";
     $("mode-help").textContent = MODE_HELP[el.mode.value] || "";
     $("title-rule-field").classList.toggle("hidden", coop);
+    $("steal-rule-field").classList.toggle("hidden", coop);
     el.targetCustomField.classList.toggle("hidden", el.target.value !== "custom");
     renderGroupSelect();
     const g = currentGroup();
@@ -614,6 +615,7 @@
     settings.decks = selectedDecks();
     settings.decades = selectedDecades();
     settings.titleRule = $("title-rule-select").value;
+    settings.stealRule = $("steal-rule-select").value;
     settings.groupId = selectedGroupId;
     saveSettings();
   }
@@ -624,6 +626,7 @@
     if (!el.target.value) el.target.value = "10";
     if (settings.targetCustom) el.targetCustom.value = settings.targetCustom;
     if (settings.titleRule === "all" || settings.titleRule === "active") $("title-rule-select").value = settings.titleRule;
+    if (settings.stealRule === "multi" || settings.stealRule === "single") $("steal-rule-select").value = settings.stealRule;
     // Compatibilidad con la versión anterior
     let decks = settings.decks;
     if (!decks) {
@@ -728,6 +731,7 @@
       mode,
       target,
       titleRule: coop ? "active" : $("title-rule-select").value,
+      stealRule: $("steal-rule-select").value === "single" ? "single" : "multi",
       decks,
       decades,
       players: gamePlayers,
@@ -1109,8 +1113,16 @@
 
   /* ---------------- Robos ---------------- */
 
+  function stealLimitReached() {
+    return state.stealRule === "single" && state.steals.length > 0;
+  }
+
   function openStealModal() {
     if (state.phase !== "guess" || state.selectedSlot === null) return;
+    if (stealLimitReached()) {
+      toast("En esta partida solo se permite un robo por turno");
+      return;
+    }
     const tl = activePlayer().timeline;
     const candidates = state.players
       .map((p, i) => ({ p, i }))
@@ -1144,7 +1156,7 @@
     }
     if (Number.isNaN(slot)) return;
     const p = state.players[player];
-    if (p.tokens < STEAL_COST) return;
+    if (p.tokens < STEAL_COST || stealLimitReached()) return;
     p.tokens -= STEAL_COST;
     state.steals.push({ player, slot });
     el.stealModal.classList.add("hidden");
@@ -1207,13 +1219,16 @@
       ? "🗣️ Antes de revelar, digan en voz alta el título, el artista y el año exacto."
       : "🗣️ Antes de revelar, digan en voz alta el título y el artista.";
     el.stealsSection.classList.toggle("hidden", isCoop());
+    el.openSteal.classList.toggle("hidden", stealLimitReached());
     el.stealsList.innerHTML = state.steals.length
       ? state.steals.map((s, i) => `
           <div class="steal-item">
             <span>🕵️ <b>${escapeHTML(state.players[s.player].name)}</b> · ${escapeHTML(slotLabel(tl, s.slot))}</span>
             <button type="button" class="btn-link danger-text" data-unsteal="${i}">Quitar</button>
           </div>`).join("")
-      : `<p class="hint">Los rivales pueden gritar "¡HITSTER!" y apostar otro hueco.</p>`;
+      : `<p class="hint">${state.stealRule === "single"
+        ? 'Solo un robo por turno: el primero que grite "¡HITSTER!" apuesta otro hueco.'
+        : 'Los rivales pueden gritar "¡HITSTER!" y apostar otro hueco (varios, en el orden en que lo dijeron).'}</p>`;
   }
 
   function renderReveal() {
@@ -1709,6 +1724,7 @@
     settingsFromUI();
   });
   $("title-rule-select").addEventListener("change", settingsFromUI);
+  $("steal-rule-select").addEventListener("change", settingsFromUI);
   [el.deck, el.decades].forEach((c) => c.addEventListener("change", () => {
     settingsFromUI();
     renderDeckCount();

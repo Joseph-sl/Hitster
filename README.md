@@ -13,7 +13,9 @@ no aparecen hasta revelar, así que no hay trampa.
 3. Toca **▶ Escuchar** y dice en voz alta el título y el artista, si se atreve.
 4. Toca el hueco de su línea de tiempo donde cree que va la canción.
 5. Los rivales pueden gritar **"¡HITSTER!"** y registrar un **robo**: gastan 1 ficha y apuestan
-   a otro hueco (el robo es solo por la posición/año).
+   a otro hueco (el robo es solo por la posición/año). En la configuración eliges si pueden robar
+   **varios** por turno (oficial: cada uno en otro hueco, en el orden en que gritaron) o **solo uno**
+   (el primero que grite "¡HITSTER!").
 6. **Revelar canción**: se ve el año, título y artista. La posición se revisa sola.
 7. Se marca quién acertó el título y el artista. En la configuración eliges la regla:
    - **Cualquiera puede decirlo primero**: se marca el jugador en turno, un rival o nadie.

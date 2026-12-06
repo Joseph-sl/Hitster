@@ -734,6 +734,8 @@
       members: coop ? players.slice() : [],
       memberTurn: 0,
       turn: randInt(gamePlayers.length),
+      roundLeft: null, // quiénes faltan por jugar en esta ronda (se arma abajo)
+      contenders: null, // en desempate: índices de los empatados
       deck,
       current: null,
       phase: "guess",
@@ -745,6 +747,10 @@
       result: null,
       finished: false,
     };
+    if (!coop) {
+      state.firstTurn = state.turn;
+      ensureRound();
+    }
     gamePlayers.forEach((p) => markHeard(p.timeline[0]));
     g.lastPlayed = Date.now();
     saveGroups();
@@ -942,6 +948,44 @@
     state.result = { badge: r.badge, badgeText: r.badgeText, lines: r.lines, applied: true };
   }
 
+  /* Rondas: todos juegan la misma cantidad de turnos. Cuando alguien llega a la meta
+     se termina la ronda; si al final varios empatan con más cartas, siguen solo ellos,
+     una canción cada uno por ronda, hasta que uno quede adelante. */
+  function roundOrder(first, only) {
+    const n = state.players.length;
+    const out = [];
+    for (let k = 0; k < n; k++) {
+      const i = (first + k) % n;
+      if (!only || only.includes(i)) out.push(i);
+    }
+    return out;
+  }
+
+  function ensureRound() {
+    if (isCoop()) return;
+    if (typeof state.firstTurn !== "number") {
+      // Partida empezada antes de este cambio: la ronda termina con el jugador actual.
+      state.firstTurn = (state.turn + 1) % state.players.length;
+      state.roundLeft = [state.turn];
+    }
+    if (!Array.isArray(state.roundLeft)) {
+      state.roundLeft = roundOrder(state.firstTurn, state.contenders);
+    }
+  }
+
+  function leaders() {
+    const max = Math.max(...state.players.map((p) => p.timeline.length));
+    return { max, idx: state.players.map((p, i) => (p.timeline.length === max ? i : -1)).filter((i) => i >= 0) };
+  }
+
+  function roundStatus() {
+    if (isCoop() || !state.roundLeft) return "";
+    if (state.contenders) return `⚔️ Desempate: ${state.contenders.map((i) => state.players[i].name).join(" vs ")}`;
+    const reached = state.players.filter((p) => p.timeline.length >= state.target);
+    if (reached.length) return `🏁 Última ronda: ${reached.map((p) => p.name).join(" y ")} ya ${reached.length > 1 ? "llegaron" : "llegó"} a ${state.target}`;
+    return "";
+  }
+
   function checkEnd() {
     if (isCoop()) {
       const team = state.players[0];
@@ -950,8 +994,13 @@
       if (!state.deck.length) return { win: false, reason: "Se acabó el mazo de canciones." };
       return null;
     }
-    const reached = state.players.some((p) => p.timeline.length >= state.target);
-    if (reached || !state.deck.length) return { reason: reached ? null : "Se acabó el mazo de canciones." };
+    if (!state.deck.length) return { reason: "Se acabó el mazo de canciones." };
+    ensureRound();
+    if (state.roundLeft.length) return null; // la ronda no ha terminado
+    const { max, idx } = leaders();
+    if (max < state.target) return null;
+    if (idx.length === 1) return { reason: null };
+    state.contenders = idx; // empate: siguen solo ellos
     return null;
   }
 
@@ -975,12 +1024,27 @@
       applyTurn();
     }
     stopAudio();
+    if (!isCoop()) {
+      ensureRound();
+      state.roundLeft = state.roundLeft.filter((i) => i !== state.turn);
+    }
+    const wasTie = !!state.contenders;
     const end = checkEnd();
     if (end) {
       finishGame(end);
       return;
     }
-    state.turn = (state.turn + 1) % state.players.length;
+    if (isCoop()) {
+      state.turn = (state.turn + 1) % state.players.length;
+    } else {
+      if (!state.roundLeft.length) {
+        state.roundLeft = roundOrder(state.firstTurn, state.contenders);
+        if (state.contenders && !wasTie) {
+          toast(`¡Empate a ${state.players[state.contenders[0]].timeline.length}! Desempate: ${state.contenders.map((i) => state.players[i].name).join(" vs ")}`);
+        }
+      }
+      state.turn = state.roundLeft[0];
+    }
     if (isCoop()) state.memberTurn = (state.memberTurn + 1) % Math.max(1, state.members.length);
     drawSong();
     state.awaitingPass = true;
@@ -1061,7 +1125,8 @@
       toast("No quedan huecos libres para robar");
       return;
     }
-    el.stealPlayer.innerHTML = candidates
+    // Sin jugador elegido por defecto, para no cobrarle al que aparece primero por error.
+    el.stealPlayer.innerHTML = `<option value="" selected disabled>¿Quién roba?</option>` + candidates
       .map(({ p, i }) => `<option value="${i}">${escapeHTML(p.name)} (🪙 ${p.tokens})</option>`).join("");
     el.stealSlot.innerHTML = freeSlots
       .map((s) => `<option value="${s}">${escapeHTML(slotLabel(tl, s))}</option>`).join("");
@@ -1071,7 +1136,11 @@
   function confirmSteal() {
     const player = parseInt(el.stealPlayer.value, 10);
     const slot = parseInt(el.stealSlot.value, 10);
-    if (Number.isNaN(player) || Number.isNaN(slot)) return;
+    if (Number.isNaN(player)) {
+      toast("Elige quién roba");
+      return;
+    }
+    if (Number.isNaN(slot)) return;
     const p = state.players[player];
     if (p.tokens < STEAL_COST) return;
     p.tokens -= STEAL_COST;
@@ -1079,7 +1148,7 @@
     el.stealModal.classList.add("hidden");
     save();
     renderGame();
-    toast(`${p.name} apuesta: ${slotLabel(activePlayer().timeline, slot).toLowerCase()}`);
+    toast(`${p.name} pagó ${STEAL_COST} 🪙 y apuesta: ${slotLabel(activePlayer().timeline, slot).toLowerCase()}`);
   }
 
   function removeSteal(index) {
@@ -1237,7 +1306,8 @@
     el.turnCards.textContent = `${p.timeline.length}/${state.target}`;
     el.turnTokens.textContent = `🪙 ${p.tokens}`;
     const deckLabel = decksLabel(state.decks);
-    el.deckRemaining.textContent = `${deckLabel} Quedan ${state.deck.length} · ${MODE_NAMES[state.mode]}`;
+    const rs = roundStatus();
+    el.deckRemaining.textContent = `${deckLabel} Quedan ${state.deck.length} · ${MODE_NAMES[state.mode]}` + (rs ? ` · ${rs}` : "");
     el.swap.disabled = !guessing || p.tokens < SWAP_COST || !state.deck.length;
     el.buy.disabled = !guessing || p.tokens < BUY_COST;
     el.swap.classList.toggle("hidden", isCoop());

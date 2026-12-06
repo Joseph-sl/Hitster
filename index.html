@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0c0e14" />
   <meta name="description" content="Juego musical de líneas de tiempo para jugar en grupo con un solo celular." />
   <title>Hitster Web — Un Solo Celular</title>
-  <link rel="stylesheet" href="styles.css?v=202612060338" />
+  <link rel="stylesheet" href="styles.css?v=202612060355" />
 </head>
 <body>
   <!-- Reproductor de YouTube oculto (200x200 y casi transparente: con display:none los móviles no reproducen) -->
@@ -282,7 +282,8 @@
       <div class="help-body" id="help-body">
         <section id="help-basics">
           <h4>🎯 Lo básico</h4>
-          <p>Suena una canción sin mostrar el título. El jugador en turno la ubica en su línea de tiempo según el <b>año</b> de lanzamiento: antes, después o entre las cartas que ya tiene. Si acierta, se queda la carta. Gana quien llegue primero a la <b>meta de cartas</b>.</p>
+          <p>Suena una canción sin mostrar el título. El jugador en turno la ubica en su línea de tiempo según el <b>año</b> de lanzamiento: antes, después o entre las cartas que ya tiene. Si acierta, se queda la carta. Cuando alguien llega a la <b>meta de cartas</b> se termina la ronda, para que todos jueguen los mismos turnos, y gana quien tenga más cartas.</p>
+          <p>Si al final de la ronda hay empate, siguen solo los empatados, una canción cada uno por ronda, hasta que uno se equivoque y el otro no.</p>
           <p>Todos empiezan con una carta ya revelada como punto de partida.</p>
         </section>
         <section id="help-modes">
@@ -299,7 +300,7 @@
           <p>Se empieza con 2 (máximo 5). Se ganan diciendo primero el título y el artista.</p>
           <ul>
             <li><b>Cambiar canción (-1)</b>: si no tienes idea, pides otra canción.</li>
-            <li><b>Robar ("¡HITSTER!") (-1)</b>: cuando otro jugador elige un hueco, un rival que crea que está mal puede gritar "¡HITSTER!" y apostar otro hueco. Si el jugador en turno falla y el rival acierta, la carta va para el rival.</li>
+            <li><b>Robar ("¡HITSTER!") (-1)</b>: cuando otro jugador elige un hueco, un rival que crea que está mal puede gritar "¡HITSTER!" y apostar otro hueco. Siempre cuesta 1 ficha a quien roba (al registrarlo hay que elegir quién es). Si el jugador en turno falla y el rival acierta, la carta va para el rival.</li>
             <li><b>Comprar carta (-3)</b>: (antes "canjear") te quedas con la canción que está sonando sin adivinar; se coloca sola en el lugar correcto de tu línea de tiempo. Sirve para asegurar una carta cuando te faltan pocas para ganar.</li>
           </ul>
         </section>
@@ -370,12 +371,12 @@
   <div id="toast" class="toast hidden"></div>
 
   <!-- app.js se carga ANTES que la API para que onYouTubeIframeAPIReady ya exista -->
-  <script src="songs.js?v=202612060338"></script>
-  <script src="songs-oficial.js?v=202612060338"></script>
-  <script src="songs-rock-es.js?v=202612060338"></script>
-  <script src="songs-chile.js?v=202612060338"></script>
-  <script src="songs-latino.js?v=202612060338"></script>
-  <script src="app.js?v=202612060338"></script>
+  <script src="songs.js?v=202612060355"></script>
+  <script src="songs-oficial.js?v=202612060355"></script>
+  <script src="songs-rock-es.js?v=202612060355"></script>
+  <script src="songs-chile.js?v=202612060355"></script>
+  <script src="songs-latino.js?v=202612060355"></script>
+  <script src="app.js?v=202612060355"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>

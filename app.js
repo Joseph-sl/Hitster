@@ -256,7 +256,7 @@
         if (seenKeys.has(key) || seenIds.has(s.youtubeId)) return;
         seenKeys.add(key);
         seenIds.add(s.youtubeId);
-        out.push(Object.assign({}, s, { key }));
+        out.push(Object.assign({}, s, { key, cat: k }));
       });
     });
     return out;
@@ -686,9 +686,17 @@
 
     // Primero las canciones que el grupo nunca escuchó (al azar). Si se acaban,
     // siguen las ya escuchadas, empezando por las que oyeron hace más tiempo.
-    const fresh = shuffle(pool.filter((s) => !g.heard[s.key]));
-    const old = shuffle(pool.filter((s) => g.heard[s.key]))
-      .sort((a, b) => g.heard[b.key] - g.heard[a.key]); // las más recientes al fondo del mazo
+    // Se hace por categoría para que todas las elegidas salgan mezcladas, aunque
+    // de alguna ya se hayan escuchado todas.
+    const fresh = pool.filter((s) => !g.heard[s.key]);
+    const byCat = {};
+    pool.forEach((s) => (byCat[s.cat] = byCat[s.cat] || []).push(s));
+    const piles = Object.values(byCat).map((list) => {
+      const f = shuffle(list.filter((s) => !g.heard[s.key]));
+      const o = shuffle(list.filter((s) => g.heard[s.key]))
+        .sort((a, b) => g.heard[b.key] - g.heard[a.key]); // las más recientes al fondo
+      return o.concat(f); // se saca del final: primero las nuevas
+    });
     const needed = entities * (target + 4);
     let notice = "";
     if (!fresh.length) {
@@ -696,7 +704,16 @@
     } else if (fresh.length < needed) {
       notice = `Quedan solo ${fresh.length} canciones nuevas para este grupo; después se repetirán las más antiguas.`;
     }
-    const deck = old.concat(fresh); // se saca del final: primero las nuevas
+    // Orden de salida: en cada carta se elige una categoría al azar según cuántas le quedan.
+    const order = [];
+    let left = piles.reduce((n, p) => n + p.length, 0);
+    while (left > 0) {
+      let r = randInt(left);
+      const pile = piles.find((p) => (r -= p.length) < 0);
+      order.push(pile.pop());
+      left--;
+    }
+    const deck = order.reverse(); // se saca del final
 
     const gamePlayers = (coop ? ["Equipo"] : players).map((name) => ({
       name,

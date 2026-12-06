@@ -43,6 +43,8 @@ Cada grupo (por ejemplo "Equipo A vs Equipo B") queda guardado en el celular:
 - **Marcador**: cuántas partidas ganó cada uno (y empates / partidas cooperativas).
 - **Sin repetir canciones**: el grupo no vuelve a escuchar canciones que ya salieron en sus
   partidas anteriores mientras queden nuevas; si se acaban, vuelven primero las más antiguas.
+  Esto se cuenta por categoría: si de una ya escucharon todas, igual sigue saliendo mezclada
+  con las demás (repitiendo las más antiguas) en proporción a su tamaño.
   En el historial se pueden "olvidar" las canciones escuchadas.
 - **Pausar y continuar**: cada grupo puede tener una partida en pausa (Pausar / Continuar / Descartar).
   Las descartadas no cuentan en el marcador.

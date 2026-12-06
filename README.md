@@ -82,3 +82,6 @@ para pasar gratis a otra canción.
 ## Publicar en GitHub Pages
 Settings → Pages → *Build and deployment* → Source: **Deploy from a branch** → Branch: `main` / `(root)` → Save.
 Quedará en `https://joseph-sl.github.io/Hitster/`.
+
+Los archivos se cargan con `?v=...` en `index.html` para que el celular no use versiones viejas
+guardadas en caché: cambia ese número cada vez que publiques cambios en `.js` o `.css`.

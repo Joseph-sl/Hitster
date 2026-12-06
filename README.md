@@ -59,14 +59,14 @@ filtrar por **épocas** (≤50s … 2020s).
 
 Desde las ediciones oficiales de HITSTER (solo canciones internacionales; títulos, años y
 videos de [songseeker-hitster-playlists](https://github.com/andygruber/songseeker-hitster-playlists)):
-🌎 Original (~790), 💿 Platinum (~480), ☀️ Summer Party (~330), 🥳 Celebración (~275),
+🌎 Original (~790), ⭐ Original mainstream (79), 💿 Platinum (~480), ☀️ Summer Party (~330), 🥳 Celebración (~275),
 🙈 Guilty Pleasures (~230), 🎸 Rock (~290), 🎬 Cine y TV (~130), 🎄 Navidad (~100).
 
 Propias: 💃 Latino (~120), 🤘 Rock en español (38), 🇨🇱 Chile (64).
 En total hay unas 2.180 canciones distintas.
 
 ## Canciones
-Edita `songs.js` (Original), `songs-chile.js`, `songs-latino.js` o `songs-rock-es.js` para agregar
+Edita `songs.js` (Original mainstream, también incluida en Original), `songs-chile.js`, `songs-latino.js` o `songs-rock-es.js` para agregar
 o corregir canciones. `songs-oficial.js` tiene las de las ediciones oficiales en formato compacto (`youtubeId` es el código del enlace
 `youtube.com/watch?v=CODIGO`). Si un video no se puede incrustar, el juego muestra un botón
 para pasar gratis a otra canción.

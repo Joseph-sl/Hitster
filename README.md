@@ -2,7 +2,7 @@
 
 Juego musical por turnos (pass & play): suena una canción sin mostrar el título y el jugador
 en turno debe ubicarla en su línea de tiempo según el año. Gana quien junte primero las cartas
-de la meta.
+de la meta (todos con la misma cantidad de turnos).
 
 ## Cómo jugar
 Un solo celular que se va pasando: lo tiene el jugador (o equipo) en turno. El título y el año
@@ -26,6 +26,12 @@ no aparecen hasta revelar, así que no hay trampa.
 Si un video está bloqueado para reproducirse en la página, aparece un botón para abrirlo en
 YouTube o Spotify (que lo abra alguien que no esté adivinando, porque muestra el título) o para pasar
 gratis a otra canción. Al revelar, la canción se puede abrir en YouTube, YouTube Music o Spotify.
+
+### Fin de la partida
+Todos juegan la misma cantidad de turnos: cuando alguien llega a la meta se termina la ronda
+(juegan los que faltan hasta volver a quien empezó). Gana el que tenga más cartas. Si varios
+empatan, hay **desempate**: siguen solo ellos, una canción cada uno por ronda, hasta que al final
+de una ronda uno tenga más cartas (o sea, hasta que uno se equivoque y el otro no).
 
 ### Modos
 - **Original**: basta con la posición. Decir primero el título y artista da +1 ficha (máx. 5).
@@ -82,3 +88,6 @@ para pasar gratis a otra canción.
 ## Publicar en GitHub Pages
 Settings → Pages → *Build and deployment* → Source: **Deploy from a branch** → Branch: `main` / `(root)` → Save.
 Quedará en `https://joseph-sl.github.io/Hitster/`.
+
+Los archivos se cargan con `?v=...` en `index.html` para que el celular no use versiones viejas
+guardadas en caché: cambia ese número cada vez que publiques cambios en `.js` o `.css`.

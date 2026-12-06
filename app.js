@@ -209,6 +209,8 @@
   const DECKS = [
     { key: "original", name: "Original", icon: "🌎", desc: "Éxitos internacionales de todas las épocas",
       songs: () => (window.SONGS || []).concat(officialDeck("original")) },
+    { key: "mainstream", name: "Original mainstream", icon: "⭐", desc: "La lista original: los éxitos más conocidos",
+      songs: () => window.SONGS || [] },
     { key: "platinum", name: "Platinum", icon: "💿", desc: "Los más grandes hits", songs: () => officialDeck("platinum") },
     { key: "summer", name: "Summer Party", icon: "☀️", desc: "Canciones de verano y fiesta", songs: () => officialDeck("summer") },
     { key: "fiesta", name: "Celebración", icon: "🥳", desc: "Para bailar en cumpleaños y matrimonios", songs: () => officialDeck("fiesta") },

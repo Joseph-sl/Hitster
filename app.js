@@ -986,7 +986,8 @@
     return "";
   }
 
-  function checkEnd() {
+  // dry: solo predice (para el texto del botón), sin cambiar la partida.
+  function checkEnd(dry) {
     if (isCoop()) {
       const team = state.players[0];
       if (team.timeline.length >= state.target) return { win: true };
@@ -995,12 +996,13 @@
       return null;
     }
     if (!state.deck.length) return { reason: "Se acabó el mazo de canciones." };
-    ensureRound();
-    if (state.roundLeft.length) return null; // la ronda no ha terminado
+    if (!dry) ensureRound();
+    const left = dry ? (state.roundLeft || [state.turn]).filter((i) => i !== state.turn) : state.roundLeft;
+    if (left.length) return null; // la ronda no ha terminado
     const { max, idx } = leaders();
     if (max < state.target) return null;
     if (idx.length === 1) return { reason: null };
-    state.contenders = idx; // empate: siguen solo ellos
+    if (!dry) state.contenders = idx; // empate: siguen solo ellos
     return null;
   }
 
@@ -1270,7 +1272,7 @@
     el.nextTurn.disabled = missing;
     el.nextTurn.textContent = missing
       ? "Marca quién acertó para continuar"
-      : pending ? "Confirmar y siguiente turno" : (checkEnd() ? "Ver resultados" : "Siguiente turno");
+      : pending ? "Confirmar y siguiente turno" : (checkEnd(true) ? "Ver resultados" : "Siguiente turno");
     if (!ytReady || yt.getPlayerState() !== YT.PlayerState.PLAYING) setStatus("Canción revelada · puedes seguir escuchándola");
   }
 
